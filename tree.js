@@ -10,19 +10,24 @@ function createTree(canvas, records) {
     const tile = document.createElement("canvas");
     tile.width = 174; tile.height = 42;
     const g = tile.getContext("2d");
-    g.fillStyle = color[0]; g.beginPath(); g.moveTo(1,4); g.lineTo(163,0); g.lineTo(173,35); g.lineTo(8,42); g.fill();
-    g.strokeStyle = color[1]; g.lineWidth = 2; g.beginPath(); g.moveTo(2,4); g.lineTo(163,1); g.stroke();
-    g.fillStyle = color[1]; g.font = '16px "Songti SC",serif'; g.fillText(record.wish.slice(0,9),12,27,138);
-    g.fillStyle = "#fff2ce"; g.beginPath(); g.arc(157,13,2,0,tau); g.fill();
+    const wash = g.createLinearGradient(0,0,100,62);
+    wash.addColorStop(0,color[1]);wash.addColorStop(.34,color[0]);wash.addColorStop(.78,color[0]);wash.addColorStop(1,color[1]);
+    g.fillStyle=wash;g.beginPath();g.moveTo(1,3);
+    g.bezierCurveTo(42,14,121,-9,171,8);g.lineTo(154,25);g.lineTo(168,38);
+    g.bezierCurveTo(113,23,62,50,8,32);g.closePath();g.fill();
+    g.beginPath();g.moveTo(2,3);g.bezierCurveTo(56,15,120,-8,170,8);
+    g.strokeStyle=color[1];g.lineWidth=2.2;g.stroke();
+    g.fillStyle="#fff3cd";g.font='15px "Songti SC",serif';g.fillText(record.wish.slice(0,9),13,27,129);
     return tile;
   }
   const slips = records.map((record,index) => {
     const t = Math.sqrt((index+.5)/records.length);
-    const band = (t*5)%1;
-    const radius = (.052+t*.94)*(.75+.25*band);
+    const band = (t*6)%1;
+    const level = (Math.floor(t*6)+band*.72)/6;
+    const radius = (.042+t*.96)*(.62+.38*band);
     const angle = index*2.399963+random()*.16;
-    const color = palette[index%8===0?3:index%4===0?2:index%3===0?4:index%2];
-    return {index,t,radius,angle,tilt:(random()-.4)*.34,drift:random()*tau,tile:texture(record,color)};
+    const color = palette[index%19===0?3:index%4===0?2:index%3===0?4:index%2];
+    return {index,t,level,radius,angle,tilt:(random()-.4)*.34,drift:random()*tau,tile:texture(record,color)};
   });
   const order = slips.slice();
   const snow = Array.from({length:105},()=>({x:random(),y:random(),r:.45+random()*1.4,s:random()+.3}));
@@ -58,16 +63,17 @@ function createTree(canvas, records) {
     ctx.fillStyle=glow;ctx.fillRect(-radius*1.16,-radius*1.16,radius*2.32,radius*2.32);ctx.restore();
     for(const p of slips){
       const a=p.angle+phase;const z=Math.cos(a);p.z=z;
-      const spread=burst*(.2+.9*p.t);
+      const waveAge=scale((age-.18*Math.abs(p.t-(slips[selected]?.t??.5)))/.82,0,1);
+      const spread=(motion.matches?0:Math.sin(Math.PI*waveAge)**2)*(.2+.9*p.t);
       p.x=cx+Math.sin(a)*radius*p.radius*(1+spread*.62)+Math.cos(p.drift)*spread*radius*.51;
-      p.y=top+height*(.055+.81*p.t)+z*radius*p.radius*.13+Math.sin(p.drift)*spread*height*.27;
-      p.width=scale(height*.119,25,82)*(.65+.35*p.t)*(.74+.26*z);
-      p.height=p.width*.255;
-      p.rotation=p.tilt+Math.sin(a)*.24+spread*Math.cos(p.drift)*1.45;
+      p.y=top+height*(.06+.84*p.level)+z*radius*p.radius*.19+Math.sin(p.drift)*spread*height*.27;
+      p.width=scale(height*.119,25,82)*(.65+.35*p.t)*(.52+.48*Math.abs(z));
+      p.height=scale(height*.031,7,22)*(.64+.36*p.t)*(.80+.20*z);
+      p.rotation=p.tilt+Math.sin(a)*.49+spread*Math.cos(p.drift)*1.45;
     }
     order.sort((a,b)=>a.z-b.z);
     for(const p of order){
-      ctx.globalAlpha=.59+.38*(p.z+1)/2;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rotation);
+      ctx.globalAlpha=.22+.77*((p.z+1)/2)**1.5;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rotation);
       ctx.drawImage(p.tile,-p.width/2,-p.height/2,p.width,p.height);
       ctx.restore();
     }
@@ -94,10 +100,10 @@ function createTree(canvas, records) {
       ctx.beginPath();ctx.arc(x,y,Math.max(1,height*.003),0,tau);ctx.fill();
       if(i%11===0)star(x,y,height*.011);
     }
-    ctx.globalAlpha=1; const r=height*.054;
-    const halo=ctx.createRadialGradient(cx,top,0,cx,top,r*2.6);
+    ctx.globalAlpha=1; const r=height*.049;
+    const halo=ctx.createRadialGradient(cx,top,0,cx,top,r*1.85);
     halo.addColorStop(0,"#ffe8acb0");halo.addColorStop(.28,"#edd9a056");halo.addColorStop(1,"#ead09300");
-    ctx.fillStyle=halo;ctx.fillRect(cx-r*2.6,top-r*2.6,r*5.2,r*5.2);
+    ctx.fillStyle=halo;ctx.fillRect(cx-r*1.85,top-r*1.85,r*3.7,r*3.7);
     ctx.fillStyle="#dca766";star(cx,top,r*.72,Math.PI/4);
     ctx.fillStyle="#fff0bb";star(cx,top,r*(1+.04*Math.sin(clock*1.5)));
     if(selected>=0 && burst>.02){
@@ -130,6 +136,6 @@ function createTree(canvas, records) {
     },
     turn(dx){phase+=dx*.009;spin=motion.matches?0:dx*.00008;render(performance.now());},
     gather(){burstTime=performance.now()-850;},
-    burst(index){selected=index;burstTime=performance.now();}
+    burst(index){selected=index;burstTime=performance.now();return slips[index];}
   };
 }

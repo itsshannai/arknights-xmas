@@ -4,12 +4,21 @@ const letter = document.querySelector("#letter");
 const library = document.querySelector("#library");
 const search = document.querySelector("#search");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-let pending;
+let flight;
+const flyingSlip=document.createElement("div");
+flyingSlip.className="flying-slip";
+flyingSlip.setAttribute("aria-hidden","true");
+document.body.append(flyingSlip);
+function cancelFlight(){
+  if(flight){flight.cancel();flight=null;}
+  flyingSlip.hidden=true;
+}
+cancelFlight();
 function openWish(index) {
-  clearTimeout(pending);
+  cancelFlight();
   if (library.open) library.close();
   const record = wishes[index];
-  tree.burst(index);
+  const slip=tree.burst(index);
   const portrait = document.querySelector("#portrait");
   portrait.src = "assets/operators/" + record.id + ".webp";
   portrait.alt = record.name + " · " + (record.skin || "初始立绘");
@@ -18,7 +27,18 @@ function openWish(index) {
   const source = document.querySelector("#source");
   source.href = "https://prts.wiki/w/" + encodeURIComponent(record.name);
   source.textContent = record.skin ? "游戏时装「" + record.skin + "」" : "游戏立绘出处";
-  pending = setTimeout(() => { if (!letter.open) letter.showModal(); }, reduced.matches ? 0 : 630);
+  if(reduced.matches){letter.showModal();return;}
+  flyingSlip.textContent=record.name+"  寄";
+  flyingSlip.hidden=false;
+  const rect=pick.getBoundingClientRect();
+  const dx=rect.left+slip.x-innerWidth/2,dy=rect.top+slip.y-innerHeight/2;
+  flight=flyingSlip.animate([
+    {transform:`translate(-50%,-50%) translate(${dx}px,${dy}px) rotate(${slip.rotation}rad) scale(.24)`,opacity:.6},
+    {transform:`translate(-50%,-50%) translate(${dx*.5}px,${dy*.5-45}px) rotate(-8deg) scale(.8)`,opacity:1,offset:.42},
+    {transform:"translate(-50%,-50%) rotate(2deg) scale(1)",opacity:1,offset:.75},
+    {transform:"translate(-50%,-50%) rotate(0deg) scale(1.08)",opacity:1}
+  ],{duration:850,easing:"cubic-bezier(.25,.7,.32,1)",fill:"both"});
+  flight.onfinish=()=>{cancelFlight();letter.showModal();};
 }
 let dragStart=null,lastX=0,dragged=false;
 pick.addEventListener("pointerdown",event=>{
@@ -59,7 +79,7 @@ function filterRoster() {
   document.querySelector("#results").replaceChildren(fragment);
 }
 document.querySelector("#find").addEventListener("click", () => {
-  clearTimeout(pending); search.value="";filterRoster();library.showModal();search.focus();
+  cancelFlight(); search.value="";filterRoster();library.showModal();search.focus();
 });
 search.addEventListener("input",filterRoster);
 document.querySelector("#results").addEventListener("click",event=>{
