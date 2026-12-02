@@ -1,12 +1,24 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c161a"><title>博士，圣诞快乐！ · 罗德岛</title><link rel="stylesheet" href="styles.css?v=1c1bae6115"><script defer src="tree.js?v=d683d86d65"></script><script defer src="winter.js?v=fce8076efc"></script></head>
-<body><main>
-<button class="wish-tree" aria-label="点亮祝福树，拆开下一位干员的贺卡"><canvas aria-hidden="true"></canvas><span class="tree-tip">轻触树冠，拆开一份祝福</span></button>
-<header><span lang="en">Christmas on Rhodes Island</span><h1>博士，圣诞快乐！</h1></header>
-<article aria-live="polite" aria-atomic="true">
-<img id="portrait" src="assets/amiya.webp" alt="阿米娅穿着红色绒边斗篷，手捧金色星星">
-<div class="paper"><h2 id="name">阿米娅</h2><p id="wish">博士，把这颗星星挂上去吧。这样晚班的大家一抬头，也能看见我们为他们留的灯。</p></div>
-</article>
-<nav class="operators" aria-label="选择干员"></nav>
-<div class="snow" aria-hidden="true"></div>
-</main><div class="sparks" aria-hidden="true"></div></body></html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#041a1d"><title>万千星笺 · 罗德岛圣诞夜</title>
+<link rel="stylesheet" href="styles.css?v=afa6cbc721ca">
+<script defer src="wishes.js?v=2173569b5fb4"></script><script defer src="tree.js?v=d31119d34fc4"></script><script defer src="winter.js?v=277eff347350"></script>
+</head>
+<body>
+<main>
+<header><span class="insignia" aria-hidden="true">✧</span><span>RHODES ISLAND<small>罗德岛 · 冬日通信</small></span></header>
+<button id="find" class="glass">寻找干员</button>
+<section class="stage" aria-label="全体干员的圣诞祝福树">
+<canvas aria-hidden="true"></canvas><button id="pick" aria-label="从树上抽取一封祝福"></button>
+</section>
+<footer><h1>万千星笺</h1><p>滑动转动树冠，轻点纸签读信</p></footer>
+</main>
+<dialog id="letter" aria-labelledby="sender">
+<button class="close" aria-label="收起贺卡">×</button>
+<div class="art"><img id="portrait" alt=""></div>
+<div class="paper"><small>致博士</small><h2 id="sender"></h2><p id="message"></p><div class="credit">同人祝词 · <a id="source" target="_blank" rel="noopener">游戏立绘出处</a></div></div>
+</dialog>
+<dialog id="library" aria-labelledby="list-title"><button class="close" aria-label="关闭名录">×</button><h2 id="list-title">寻找干员</h2><input id="search" type="search" placeholder="输入干员名或英文代号" aria-label="搜索干员"><p id="count" role="status"></p><div id="results"></div></dialog>
+</body></html>
