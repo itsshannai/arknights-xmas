@@ -1,95 +1,16 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a1016">
-  <meta name="description" content="走进罗德岛的冬夜机库，点亮圣诞树，拆开留给博士的节日通讯。">
-  <title>罗德岛 · 雪夜灯火</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='8' fill='%230a1016'/%3E%3Cpath d='M24 5l4 15 15 4-15 4-4 15-4-15-15-4 15-4z' fill='%23eec88b'/%3E%3C/svg%3E">
-  <link rel="preload" href="assets/winter-hangar.webp" as="image">
-  <link rel="stylesheet" href="styles.css">
-  <script src="winter.js" defer></script>
-</head>
-<body>
-  <header class="topbar" id="top">
-    <div class="shell topbar-inner">
-      <a class="brand" href="#top" aria-label="罗德岛 · 返回顶部">
-        <span class="brand-mark" aria-hidden="true"><span></span></span>
-        <span><strong>RHODES ISLAND</strong><small>罗德岛 · 冬日档案</small></span>
-      </a>
-      <div class="top-actions">
-        <a class="nav-link" href="#dispatches">节日通讯</a>
-        <button class="snow-button" type="button" aria-pressed="true"><span aria-hidden="true">❄</span> <span id="snow-state">飘雪开启</span></button>
-      </div>
-    </div>
-  </header>
-
-  <main>
-    <section class="hero" id="hangar" aria-labelledby="hero-title">
-      <img class="scene" src="assets/winter-hangar.webp" width="1536" height="1024" alt="" fetchpriority="high">
-      <div class="snow" aria-hidden="true"></div>
-      <div class="shell hero-layout">
-        <div class="hero-copy">
-          <p class="eyebrow"><span aria-hidden="true"></span> WINTER CELEBRATION</p>
-          <h1 id="hero-title">雪夜灯火</h1>
-          <p class="hero-subtitle">罗德岛的圣诞夜 <span aria-hidden="true">✦</span></p>
-          <p class="hero-description">博士，欢迎回到罗德岛。<br>今晚甲板的灯会晚些熄灭，机库为你留了一棵树。</p>
-          <button class="light-button" type="button" aria-pressed="false"><span aria-hidden="true">✦</span><span id="light-label">点亮圣诞树</span></button>
-          <p class="tree-status"><span aria-hidden="true"></span><span id="tree-status" role="status">星灯待机</span></p>
-        </div>
-      </div>
-      <div class="scene-frame" aria-hidden="true"></div>
-      <p class="scene-caption"><span>RI / DECK 03</span><span>罗德岛 · 三号机库</span></p>
-    </section>
-
-    <section class="dispatches shell" id="dispatches" aria-labelledby="dispatch-title">
-      <div class="dispatch-heading">
-        <div>
-          <p class="eyebrow"><span aria-hidden="true"></span> WINTER DISPATCHES</p>
-          <h2 id="dispatch-title">节日通讯</h2>
-        </div>
-        <p>三封留给博士的冬日来信。</p>
-      </div>
-      <div class="dispatch-grid">
-        <article>
-          <button class="dispatch-card" type="button" data-message="amiya" aria-haspopup="dialog">
-            <span class="card-icon card-icon-gold" aria-hidden="true">✧</span>
-            <span><strong>阿米娅</strong><small>留给博士的星星</small></span>
-            <span class="card-open" aria-hidden="true">＋</span>
-          </button>
-        </article>
-        <article>
-          <button class="dispatch-card" type="button" data-message="closure" aria-haspopup="dialog">
-            <span class="card-icon card-icon-blue" aria-hidden="true">◇</span>
-            <span><strong>可露希尔</strong><small>关于彩灯的报修单</small></span>
-            <span class="card-open" aria-hidden="true">＋</span>
-          </button>
-        </article>
-        <article>
-          <button class="dispatch-card" type="button" data-message="exusiai" aria-haspopup="dialog">
-            <span class="card-icon card-icon-red" aria-hidden="true">✳</span>
-            <span><strong>能天使</strong><small>企鹅物流的节日件</small></span>
-            <span class="card-open" aria-hidden="true">＋</span>
-          </button>
-        </article>
-      </div>
-    </section>
-  </main>
-
-  <footer class="shell footer">
-    <span>RHODES ISLAND / WINTER ARCHIVE</span>
-    <span>明日方舟同人页面</span>
-  </footer>
-
-  <dialog id="message-dialog" aria-labelledby="message-title">
-    <form method="dialog">
-      <button class="dialog-close" type="submit" aria-label="关闭通讯">×</button>
-    </form>
-    <p class="eyebrow"><span aria-hidden="true"></span> WINTER DISPATCH</p>
-    <h2 id="message-title"></h2>
-    <p id="message-text"></p>
-    <p class="message-from" id="message-from"></p>
-  </dialog>
-</body>
-</html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c161a"><title>博士，圣诞快乐！ · 罗德岛</title><link rel="stylesheet" href="styles.css"><script defer src="winter.js"></script></head>
+<body><main>
+<div class="scene" aria-label="罗德岛的圣诞树">
+  <button style="--x:70%;--y:34%" data-id="0" aria-label="阿米娅的圣诞祝福" aria-pressed="true">✦</button>
+  <button style="--x:77%;--y:49%" data-id="1" aria-label="能天使的圣诞祝福" aria-pressed="false">✦</button>
+  <button style="--x:64%;--y:62%" data-id="2" aria-label="银灰的圣诞祝福" aria-pressed="false">✦</button>
+</div>
+<header><span lang="en">Christmas on Rhodes Island</span><h1>博士，圣诞快乐！</h1></header>
+<article aria-live="polite" aria-atomic="true">
+<img id="portrait" src="assets/amiya.webp" alt="阿米娅穿着红色绒边斗篷，手捧金色星星">
+<div class="paper"><h2 id="name">阿米娅</h2><p id="wish">博士，把这颗星星挂上去吧。这样晚班的大家一抬头，也能看见我们为他们留的灯。</p></div>
+</article>
+<div class="hint">轻点树上的 <b>✦</b>，拆开干员的祝福</div>
+<div class="snow" aria-hidden="true"></div>
+</main></body></html>
