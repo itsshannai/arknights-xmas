@@ -31,3 +31,40 @@ h2 { margin: 0; font: bold 1.3rem "Songti SC",serif; }
  .scene button { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { *,::before,::after { animation: none !important; } .snow { display: none; } }
+
+/* Glass baubles hang from the branches; a narrow cap fixes the pivot. */
+.scene button {
+  --glass: #93494b;
+  border-color: #e7ce94;
+  background: radial-gradient(circle at 30% 22%,#fff8dccc 0%,transparent 16%),
+    radial-gradient(circle at 40% 32%,var(--glass),#302126 84%);
+  box-shadow: inset 0 -4px 6px #160c1166,0 3px 10px #09070499;
+  color: #ffe2a6;
+  transform-origin: 50% -12px;
+  transition: filter .25s;
+}
+.scene button:nth-child(2) { --glass: #497765; }
+.scene button:nth-child(3) { --glass: #617b95; }
+.scene button::before {
+  content: ""; position: absolute; top: -8px; left: calc(50% - 6px);
+  width: 12px; height: 7px; border-radius: 3px 3px 1px 1px;
+  background: repeating-linear-gradient(90deg,#b08a4d 0 2px,#e8c98d 2px 4px);
+}
+.scene button::after {
+  content: ""; position: absolute; top: -16px; left: calc(50% - 3px);
+  width: 5px; height: 8px; border: 1px solid #d7bb80; border-radius: 50%;
+}
+.scene button[aria-pressed=true] { color: #fff4c7; filter: brightness(1.28); }
+.scene button:is(:hover,:focus-visible) { animation: swing .9s ease-in-out; }
+@keyframes swing {
+  20% { transform: translate(-50%,-50%) rotate(12deg); }
+  48% { transform: translate(-50%,-50%) rotate(-8deg); }
+  74% { transform: translate(-50%,-50%) rotate(3deg); }
+}
+article { transform-origin: 30% 50%; border-bottom: 2px solid #cfbc9a; }
+#portrait[src$="silverash.webp"] { object-position: center 13%; }
+.sparks { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
+.sparks i { position: absolute; color: #fff4c3; font: 20px/1 Georgia,serif; text-shadow: 0 0 8px #ffdf77,0 0 18px #ffbb43; }
+.sparks i:not(:first-child) { font-size: 10px; }
+.snow i:nth-child(3n) { filter: blur(1.5px); opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .sparks { display: none; } }

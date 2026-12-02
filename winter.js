@@ -1,24 +1,75 @@
 const greetings = [
   ["阿米娅", "amiya", "阿米娅穿着红色绒边斗篷，手捧金色星星", "博士，把这颗星星挂上去吧。这样晚班的大家一抬头，也能看见我们为他们留的灯。"],
   ["能天使", "exusiai", "能天使围着绿围巾，端来一角苹果派", "博士！企鹅物流的圣诞特快到啦。这块苹果派一路上我都没舍得偷吃，快，趁热许个愿！"],
-  ["银灰", "silverash", "银灰身披深蓝色毛领冬装，捧着一份礼物", "盟友，谢拉格的雪落得更早一些。我给你带了一枚初雪时收起的松果。愿来年，我们还能同赏这树灯火。"]
+  ["银灰", "silverash", "银灰身穿深蓝大衣，围着金纹围巾，丹增停在手臂上", "盟友，今晚就让那盘棋停在这里吧。酒已经温好了。待雪停后，你我再看看，这下一手该落在哪里。圣诞快乐。"]
 ];
 const card = document.querySelector("article");
 const portrait = document.querySelector("#portrait");
 const ornaments = document.querySelectorAll(".scene button");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-ornaments.forEach(button => button.addEventListener("click", () => {
-  const [name, asset, description, wish] = greetings[Number(button.dataset.id)];
-  portrait.src = "assets/" + asset + ".webp";
+const pictures = greetings.map(([, asset]) => {
+  const image = new Image();
+  image.src = "assets/" + asset + ".webp";
+  return image;
+});
+let selection = 0;
+const sparks = document.querySelector(".sparks");
+
+function sendStarlight(button) {
+  const from = button.getBoundingClientRect();
+  const to = portrait.getBoundingClientRect();
+  const x = from.left + from.width / 2;
+  const y = from.top + from.height / 2;
+  const dx = to.left + to.width * .65 - x;
+  const dy = to.top + to.height * .4 - y;
+  sparks.replaceChildren();
+  for (let i = 0; i < 6; i++) {
+    const star = document.createElement("i");
+    star.textContent = "✦";
+    star.style.left = x + "px";
+    star.style.top = y + "px";
+    sparks.append(star);
+    const flight = star.animate([
+      {transform: "translate(-50%, -50%) scale(0)", opacity: 0},
+      {transform: "translate(-50%, -50%) scale(1)", opacity: 1, offset: .12},
+      {transform: "translate(" + dx * .46 + "px," + (dy * .46 - 54) + "px) scale(.8)", opacity: .95, offset: .51},
+      {transform: "translate(" + dx + "px," + dy + "px) scale(.2)", opacity: 0}
+    ], {duration: 490, delay: i * 24, easing: "ease-in-out", fill: "both"});
+    flight.onfinish = () => star.remove();
+  }
+}
+
+async function openGreeting(button) {
+  const ticket = ++selection;
+  const index = Number(button.dataset.id);
+  const [name, , description, wish] = greetings[index];
+  ornaments.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+  const animated = !reduced.matches && typeof card.animate === "function";
+  card.getAnimations().forEach(animation => animation.cancel());
+  if (animated) {
+    sendStarlight(button);
+    const fold = card.animate([
+      {transform: "perspective(900px) rotate(-2deg)"},
+      {transform: "perspective(900px) rotateY(-84deg) rotate(-4deg)", opacity: .45}
+    ], {duration: 350, easing: "cubic-bezier(.6,.02,.9,.55)", fill: "forwards"});
+    await fold.finished.catch(() => {});
+  }
+  await pictures[index].decode().catch(() => {});
+  if (ticket !== selection) return;
+  card.getAnimations().forEach(animation => animation.cancel());
+  portrait.src = pictures[index].src;
   portrait.alt = description;
   document.querySelector("#name").textContent = name;
   document.querySelector("#wish").textContent = wish;
-  ornaments.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
-  if (!reduced.matches) {
-    card.getAnimations().forEach(animation => animation.cancel());
-    card.animate([{opacity: .45, transform: "translateY(10px) rotate(1deg)"}, {opacity: 1, transform: "rotate(-2deg)"}], {duration: 430, easing: "ease-out"});
+  if (animated && !reduced.matches) {
+    card.animate([
+      {transform: "perspective(900px) rotateY(82deg) rotate(3deg)", opacity: .5},
+      {transform: "perspective(900px) rotateY(-4deg) rotate(-2.5deg)", opacity: 1, offset: .82},
+      {transform: "perspective(900px) rotate(-2deg)"}
+    ], {duration: 550, easing: "cubic-bezier(.16,.78,.22,1)"});
   }
-}));
+}
+ornaments.forEach(button => button.addEventListener("click", () => openGreeting(button)));
 const snow = document.querySelector(".snow");
 for (let i = 0; i < 48; i++) {
   const flake = document.createElement("i");
