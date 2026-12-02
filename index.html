@@ -1,16 +1,12 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c161a"><title>博士，圣诞快乐！ · 罗德岛</title><link rel="stylesheet" href="styles.css"><script defer src="winter.js"></script></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c161a"><title>博士，圣诞快乐！ · 罗德岛</title><link rel="stylesheet" href="styles.css"><script defer src="tree.js"></script><script defer src="winter.js"></script></head>
 <body><main>
-<div class="scene" aria-label="罗德岛的圣诞树">
-  <button style="--x:70%;--y:34%" data-id="0" aria-label="阿米娅的圣诞祝福" aria-pressed="true">✦</button>
-  <button style="--x:77%;--y:49%" data-id="1" aria-label="能天使的圣诞祝福" aria-pressed="false">✦</button>
-  <button style="--x:64%;--y:62%" data-id="2" aria-label="银灰的圣诞祝福" aria-pressed="false">✦</button>
-</div>
+<button class="wish-tree" aria-label="点亮祝福树，拆开下一位干员的贺卡"><canvas aria-hidden="true"></canvas><span class="tree-tip">轻触树冠，拆开一份祝福</span></button>
 <header><span lang="en">Christmas on Rhodes Island</span><h1>博士，圣诞快乐！</h1></header>
 <article aria-live="polite" aria-atomic="true">
 <img id="portrait" src="assets/amiya.webp" alt="阿米娅穿着红色绒边斗篷，手捧金色星星">
 <div class="paper"><h2 id="name">阿米娅</h2><p id="wish">博士，把这颗星星挂上去吧。这样晚班的大家一抬头，也能看见我们为他们留的灯。</p></div>
 </article>
-<div class="hint">轻点树上的 <b>✦</b>，拆开干员的祝福</div>
+<nav class="operators" aria-label="选择干员"></nav>
 <div class="snow" aria-hidden="true"></div>
 </main><div class="sparks" aria-hidden="true"></div></body></html>
