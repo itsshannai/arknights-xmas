@@ -28,3 +28,55 @@ dialog::backdrop{background:#02181991;backdrop-filter:blur(5px)}dialog[open]{ani
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
 
 .flying-slip{position:fixed;pointer-events:none;z-index:5;left:50%;top:50%;padding:15px 36px;color:#493923;background:linear-gradient(110deg,#c7aa78,#fff0c9 30%,#e4d1ab 85%,#b89863);border:1px solid #f3daa2;box-shadow:0 5px 30px #0005;font:600 1.1rem "Songti SC",serif;letter-spacing:.12em;white-space:nowrap}
+
+/* The mailroom is printed in pine ink, cream stock and a vermilion postmark. */
+main{background:radial-gradient(ellipse at 49% 64%,#284d40,#12352e 53%,#061e1c 92%)}
+main::before{inset:11px;border:1px solid #bfbd943d;background:repeating-linear-gradient(112deg,transparent 0 3px,#badaaa04 3px 4px),radial-gradient(ellipse at 30% 25%,#dac7a511,transparent 54%);box-shadow:inset 0 0 80px #00171255}
+header{font-family:Georgia,serif;color:#f2e4c8}
+#find{border-radius:2px;border:1px solid #e7d3ac;background:#ecdec1;color:#243f34;box-shadow:3px 3px #923d33;padding:10px 17px}
+footer h1{color:#f0e1bb;letter-spacing:.12em}footer p{color:#cccfb5}
+.mail{position:absolute;top:0;left:0;z-index:1;width:clamp(100px,11vw,150px);height:clamp(53px,6vw,77px);display:grid;align-content:center;justify-items:start;padding:6px 39px 6px 12px;color:#273e33;background:linear-gradient(161deg,transparent 52%,#ab977849 53%,transparent 54%),#f3e3bf;box-shadow:1px 4px 10px #03170c70;border:1px solid #b5a27a;text-align:left;will-change:transform}
+.mail::before{content:"";position:absolute;left:6px;top:-8px;width:1px;height:12px;background:#d0b475;transform:rotate(12deg)}
+.mail small{font-size:.74rem;line-height:1.2;letter-spacing:.04em;white-space:nowrap}
+.mail strong{margin-top:2px;font:700 clamp(1rem,1.6vw,1.34rem)/1.22 "Songti SC",serif}
+.mail img{position:absolute;right:6px;top:7px;width:26%;height:65%;object-fit:cover;object-position:center 18%;border:2px dotted #e9dec6;background:#789080}
+.mail-0{border-left:5px solid #a04536}.mail-1{background-color:#e6e5d6}.mail-2{border-bottom:3px double #7a8b78}
+.mail:focus-visible,.mail:hover{filter:brightness(1.12)}
+.flying-slip{width:190px;padding:14px 20px;white-space:normal;display:grid;background:#eedfbc;color:#273e32;text-align:left;border:1px solid #a48a61;isolation:isolate}
+.flying-slip[hidden]{display:none}
+.flying-slip span{font:12px sans-serif}.flying-slip strong{margin-top:13px;font:600 19px "Songti SC",serif}
+.flying-slip::after{content:"";position:absolute;top:0;left:0;right:0;height:60%;background:linear-gradient(#e7cf9f,#f6e8c7);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;animation:lift-flap 850ms ease-in-out both}
+@keyframes lift-flap{0%,42%{transform:perspective(350px) rotateX(0)}80%,100%{transform:perspective(350px) rotateX(156deg)}}
+#letter{background:#efe3cb;color:#283e34;isolation:isolate;border:6px solid #f0e5ce}
+.art{position:relative;background:radial-gradient(ellipse at 55% 60%,#eee4c9,#c5cab4);padding:10px 12px 22px}
+.postmark{position:absolute;left:12px;top:12px;border:3px double #965241;border-radius:50%;padding:6px;color:#865043;text-align:center;font:600 12px/1.2 Georgia,serif;transform:rotate(-12deg);z-index:1}
+.paper{position:relative;margin-top:-16px;background:#f4ead2;border:none;clip-path:polygon(0 10px,100% 0,100% 100%,0 100%);padding:24px 24px 18px}
+.paper h2{font-size:1.4rem}.paper p{font-family:"Songti SC",serif;font-size:1.04rem}
+.post-dust{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}
+dialog>.post-dust{position:absolute}
+.post-dust i{position:absolute;width:4px;height:4px;background:#f7df9b;border-radius:50%;box-shadow:0 0 8px #f4ca72}
+.post-dust .p1{width:7px;height:7px;border-radius:0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.post-dust .seal.p2{background:#ad5841;box-shadow:none;border-radius:0}
+@media(max-width:500px){.mail{width:103px;height:54px}.mail strong{font-size:1rem}main::before{inset:7px}}
+@media(prefers-reduced-motion:reduce){.post-dust{display:none}.flying-slip::after{animation:none}}
+
+/* Fine dust catches the lamp above the letter without crossing its handwriting. */
+.art::after{content:"";pointer-events:none;position:absolute;inset:0;background-image:radial-gradient(circle at 17px 17px,#fff8dc 0 1px,transparent 2px),radial-gradient(circle at 8px 11px,#e7d29f 0 1px,transparent 2px);background-size:81px 123px,127px 87px;opacity:.32;animation:letter-motes 14s linear infinite;mask-image:linear-gradient(110deg,#000b,transparent 60%,#0007)}
+@keyframes letter-motes{to{background-position:0 -123px,0 -87px}}
+@media(prefers-reduced-motion:reduce){.art::after{animation:none}}
+
+.flying-slip::after{animation:none;background:linear-gradient(170deg,#f7edcf,#d1b384)}
+.flying-slip::before{content:"";position:absolute;z-index:1;top:46%;left:calc(50% - 7px);width:14px;height:14px;border-radius:50%;background:#943b2e;box-shadow:inset 0 0 0 2px #b45644}
+#letter[open]{animation:none}
+#letter.opening{background:transparent;border-color:transparent;box-shadow:none;overflow:hidden}
+#letter.opening .letter-sheet{animation:draw-letter .62s cubic-bezier(.22,.68,.2,1) both}
+#letter.opening .flying-slip{position:absolute;box-shadow:0 8px 20px #281c1760}
+#letter.opening .flying-slip::after{animation:lift-flap .32s ease-in-out both}
+#letter.opening .flying-slip::before{animation:unwax .3s ease-out both}
+#letter.opening .close{z-index:12}
+@keyframes unwax{to{opacity:0;transform:translateY(-17px) scale(.7)}}
+@keyframes draw-letter{
+  0%,18%{clip-path:inset(48% 28% 48% 28%);transform:translateY(24px) scale(.72);opacity:.3}
+  56%{clip-path:inset(14% 7% 27% 7%);opacity:1}
+  100%{clip-path:inset(0);transform:none;opacity:1}
+}

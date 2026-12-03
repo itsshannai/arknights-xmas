@@ -1,5 +1,5 @@
 // Each textured slip retains its author's index throughout projection and selection.
-function createTree(canvas, records) {
+function createTree(canvas, records, featured) {
   const ctx = canvas.getContext("2d");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const tau = Math.PI * 2;
@@ -10,14 +10,15 @@ function createTree(canvas, records) {
     const tile = document.createElement("canvas");
     tile.width = 174; tile.height = 42;
     const g = tile.getContext("2d");
-    const wash = g.createLinearGradient(0,0,100,62);
-    wash.addColorStop(0,color[1]);wash.addColorStop(.34,color[0]);wash.addColorStop(.78,color[0]);wash.addColorStop(1,color[1]);
-    g.fillStyle=wash;g.beginPath();g.moveTo(1,3);
-    g.bezierCurveTo(42,14,121,-9,171,8);g.lineTo(154,25);g.lineTo(168,38);
-    g.bezierCurveTo(113,23,62,50,8,32);g.closePath();g.fill();
-    g.beginPath();g.moveTo(2,3);g.bezierCurveTo(56,15,120,-8,170,8);
-    g.strokeStyle=color[1];g.lineWidth=2.2;g.stroke();
-    g.fillStyle="#fff3cd";g.font='15px "Songti SC",serif';g.fillText(record.wish.slice(0,9),13,27,129);
+    const ink = "#293b32";
+    g.fillStyle=color[1];g.fillRect(2,2,170,38);
+    g.fillStyle=color[0];g.fillRect(2,2,170,4);
+    g.beginPath();g.moveTo(2,7);g.lineTo(85,28);g.lineTo(172,7);
+    g.strokeStyle=ink;g.globalAlpha=.4;g.stroke();g.globalAlpha=1;
+    g.fillStyle="#983d31";g.fillRect(147,8,17,13);
+    g.fillStyle=ink;g.font='bold 13px "Songti SC",serif';
+    g.fillText(record.name,8,22,72);
+    g.font='9px sans-serif';g.fillText(record.wish.slice(0,11),8,35,117);
     return tile;
   }
   const slips = records.map((record,index) => {
@@ -29,8 +30,21 @@ function createTree(canvas, records) {
     const color = palette[index%19===0?3:index%4===0?2:index%3===0?4:index%2];
     return {index,t,level,radius,angle,tilt:(random()-.4)*.34,drift:random()*tau,tile:texture(record,color)};
   });
+  featured.forEach(({index,button},i)=>{
+    const slip=slips[index];
+    Object.assign(slip,{t:[.44,.66,.83][i],level:[.40,.60,.81][i],radius:[.32,.54,.71][i],
+      angle:[-.72,.75,-.48][i],button});
+  });
   const order = slips.slice();
-  const snow = Array.from({length:105},()=>({x:random(),y:random(),r:.45+random()*1.4,s:random()+.3}));
+  const snow = Array.from({length:145},()=>({x:random(),y:random(),r:.45+random()*1.4,s:random()+.3}));
+  // Reuse one premultiplied light sprite for the drifting halo: no per-frame blur.
+  const ember=document.createElement("canvas");
+  ember.width=ember.height=40;
+  const ec=ember.getContext("2d"), light=ec.createRadialGradient(20,20,0,20,20,20);
+  light.addColorStop(0,"#fff6cc");light.addColorStop(.14,"#ffdfa9d9");
+  light.addColorStop(.4,"#ecb76c40");light.addColorStop(1,"#edbd7500");
+  ec.fillStyle=light;ec.fillRect(0,0,40,40);
+  const stardust=Array.from({length:76},()=>({offset:random(),jitter:random()-.5,size:random()}));
   let w,h,dpr,cx,top,height,radius,frame,phase=0,last=0,burstTime=-10000,selected=-1,spin=0;
   const scale = (n,min,max) => Math.max(min,Math.min(max,n));
   function metrics() {
@@ -53,9 +67,28 @@ function createTree(canvas, records) {
     const burst=motion.matches?0:Math.sin(Math.PI*age)**2;
     ctx.clearRect(0,0,w,h);
     for(const flake of snow){
-      const x=(flake.x*w+Math.sin(clock*.19+flake.y*26)*12+w)%w,y=(flake.y*h+clock*flake.s*8)%h;
-      ctx.fillStyle='rgba(231,238,209,.42)';ctx.fillRect(x,y,flake.r,flake.r);
+      const depth=flake.s, x=(flake.x*w+Math.sin(clock*.21+flake.y*28)*depth*18+clock*depth*3+w)%w;
+      const y=(flake.y*h+clock*depth*12)%h;
+      ctx.globalAlpha=.18+.38*depth;
+      ctx.fillStyle=depth>1.05?"#fff0cb":"#cbe3dc";
+      if(depth>1.19)star(x,y,flake.r*2.25,clock*.22+flake.x);
+      else {ctx.beginPath();ctx.arc(x,y,flake.r*depth,0,tau);ctx.fill();}
     }
+    ctx.globalAlpha=1;
+    // Two slow streams of golden motes rise from the post and wind around the canopy.
+    ctx.globalCompositeOperation="lighter";
+    for(const mote of stardust){
+      const t=(mote.offset+clock*.032)%1;
+      const angle=t*tau*1.65+phase*.55+(mote.offset>.5?Math.PI:0);
+      const orbit=radius*(1.14-.98*t);
+      const wind=burst*(.7+mote.size);
+      const x=cx+Math.sin(angle)*orbit*(1+wind*.5)+mote.jitter*24;
+      const y=top+height*(.94-.94*t)+Math.cos(angle)*orbit*.10-wind*25;
+      const r=(2.4+mote.size*5)*(1+wind);
+      ctx.globalAlpha=Math.sin(Math.PI*t)*(.35+.48*mote.size);
+      ctx.drawImage(ember,x-r,y-r,r*2,r*2);
+    }
+    ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
     const base=top+height*.95;
     ctx.save();ctx.translate(cx,base);ctx.scale(1,.16);
     const glow=ctx.createRadialGradient(0,0,0,0,0,radius*1.16);
@@ -74,6 +107,14 @@ function createTree(canvas, records) {
     order.sort((a,b)=>a.z-b.z);
     for(const p of order){
       ctx.globalAlpha=.22+.77*((p.z+1)/2)**1.5;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rotation);
+      if(p.button){
+        const visible=p.z>-.12;
+        p.button.style.visibility=visible?"visible":"hidden";
+        if(visible){
+          p.button.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-50%) rotate(${p.rotation*.23}rad)`;
+          ctx.restore();continue;
+        }
+      }
       ctx.drawImage(p.tile,-p.width/2,-p.height/2,p.width,p.height);
       ctx.restore();
     }
@@ -101,6 +142,16 @@ function createTree(canvas, records) {
       if(i%11===0)star(x,y,height*.011);
     }
     ctx.globalAlpha=1; const r=height*.049;
+    if(burst>.005 && selected>=0){
+      const origin=slips[selected];
+      ctx.save();ctx.translate(origin.x,origin.y);ctx.rotate(origin.rotation*.3);
+      ctx.strokeStyle="#ffdfa1";ctx.lineWidth=1.4;
+      for(let ring=0;ring<2;ring++){
+        ctx.globalAlpha=burst*(1-age)*(.65-ring*.16);
+        ctx.beginPath();ctx.ellipse(0,0,8+age*radius*(.78+ring*.18),5+age*radius*(.5+ring*.13),0,0,tau);ctx.stroke();
+      }
+      ctx.restore();
+    }
     const halo=ctx.createRadialGradient(cx,top,0,cx,top,r*1.85);
     halo.addColorStop(0,"#ffe8acb0");halo.addColorStop(.28,"#edd9a056");halo.addColorStop(1,"#ead09300");
     ctx.fillStyle=halo;ctx.fillRect(cx-r*1.85,top-r*1.85,r*3.7,r*3.7);

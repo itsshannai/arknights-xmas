@@ -2,23 +2,23 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#041a1d"><title>万千星笺 · 罗德岛圣诞夜</title>
-<link rel="stylesheet" href="styles.css?v=92f91c69194f">
-<script defer src="wishes.js?v=2173569b5fb4"></script><script defer src="tree.js?v=800c6d73f4dd"></script><script defer src="winter.js?v=2cdacb4aae12"></script>
+<meta name="theme-color" content="#041a1d"><title>冬夜收发室 · 罗德岛圣诞夜</title>
+<link rel="stylesheet" href="styles.css?v=05f93f8c92bf">
+<script defer src="wishes.js?v=57848b595511"></script><script defer src="tree.js?v=6e326829cb27"></script><script defer src="post-dust.js?v=75c862add652"></script><script defer src="winter.js?v=4031a0585b99"></script>
 </head>
 <body>
 <main>
-<header><span class="insignia" aria-hidden="true">✧</span><span>RHODES ISLAND<small>罗德岛 · 冬日通信</small></span></header>
-<button id="find" class="glass">寻找干员</button>
+<header><span class="insignia" aria-hidden="true">✧</span><span>RHODES ISLAND<small>罗德岛 · 圣诞邮务</small></span></header>
+<button id="find" class="glass">查找来信</button>
 <section class="stage" aria-label="全体干员的圣诞祝福树">
-<canvas aria-hidden="true"></canvas><button id="pick" aria-label="从树上抽取一封祝福"></button>
+<canvas aria-hidden="true"></canvas><button id="pick" aria-label="从冬邮树上抽取一封信"></button>
 </section>
-<footer><h1>万千星笺</h1><p>滑动转动树冠，轻点纸签读信</p></footer>
+<footer><h1>冬夜收发室</h1><p>滑动转动冬邮树，轻点信封拆信</p></footer>
 </main>
 <dialog id="letter" aria-labelledby="sender">
 <button class="close" aria-label="收起贺卡">×</button>
-<div class="art"><img id="portrait" alt=""></div>
-<div class="paper"><small>致博士</small><h2 id="sender"></h2><p id="message"></p><div class="credit">同人祝词 · <a id="source" target="_blank" rel="noopener">游戏立绘出处</a></div></div>
+<div class="letter-sheet"><div class="art"><span class="postmark" aria-hidden="true">冬邮<br>12·25</span><img id="portrait" alt=""></div>
+<div class="paper"><small>博士亲启</small><h2 id="sender"></h2><p id="message"></p><div class="credit">同人来信 · <a id="source" target="_blank" rel="noopener">游戏立绘出处</a></div></div></div>
 </dialog>
-<dialog id="library" aria-labelledby="list-title"><button class="close" aria-label="关闭名录">×</button><h2 id="list-title">寻找干员</h2><input id="search" type="search" placeholder="输入干员名或英文代号" aria-label="搜索干员"><p id="count" role="status"></p><div id="results"></div></dialog>
+<dialog id="library" aria-labelledby="list-title"><button class="close" aria-label="关闭名录">×</button><h2 id="list-title">冬邮名录</h2><input id="search" type="search" placeholder="输入干员名或英文代号" aria-label="搜索干员"><p id="count" role="status"></p><div id="results"></div></dialog>
 </body></html>
