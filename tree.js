@@ -46,8 +46,57 @@ function createTree(canvas, records, featured, onRead) {
   featured.forEach(({index,button},i)=>Object.assign(groups[index],{
     t:[.35,.60,.80][i],level:[.33,.56,.78][i],radius:[.32,.58,.70][i],angle:[-.85,.87,-.67][i],button
   }));
-  const palette=["#557c73","#739c84","#91be9a","#b3d8b1","#dde8b7","#e7c886","#ffdf9e","#ffefcb","#cf947e"];
-  const bins=palette.map(()=>[]);
+  // Sprites are painted once at a larger scale. Lens bloom belongs to the
+  // few luminous cores; the finer grains keep their soft individual edges.
+  function lens(red,green,blue){
+    const tile=document.createElement("canvas");tile.width=tile.height=48;
+    const g=tile.getContext("2d"),gradient=g.createRadialGradient(24,24,0,24,24,24);
+    for(const [stop,alpha] of [[0,1],[.12,.98],[.25,.70],[.45,.18],[.72,.044],[1,0]]){
+      gradient.addColorStop(stop,`rgba(${red},${green},${blue},${alpha})`);
+    }
+    g.fillStyle=gradient;g.fillRect(0,0,48,48);return tile;
+  }
+  const jade=[lens(50,145,146),lens(99,204,184),lens(176,241,218)];
+  const frost=[lens(82,129,185),lens(141,190,224),lens(217,237,252)];
+  const garnet=[lens(177,66,90),lens(224,111,112),lens(251,177,146)];
+  const gilt=[lens(200,135,96),lens(247,196,151),lens(255,233,190)];
+  const grainCount=135;
+  const haze=new Map([[jade,lens(59,190,157)],[frost,lens(111,160,231)],
+    [garnet,lens(229,94,124)],[gilt,lens(247,183,112)]]);
+  function grains(group){
+    const tile=document.createElement("canvas");tile.width=240;tile.height=88;
+    const g=tile.getContext("2d");
+    const ribbon=Math.cos(group.angle-group.t*tau*2.45);
+    const colors=ribbon>.88?garnet:ribbon>.64?gilt:ribbon<-.48?frost:jade;
+    g.globalCompositeOperation="lighter";
+    g.globalAlpha=.24;
+    g.drawImage(haze.get(colors),4,9,232,66);
+    // A few hairline needles catch light between the separate motes.
+    const glazes=colors===jade?["#48a795","#b6ebca"]:colors===frost?["#679ed3","#c5def6"]:
+      colors===garnet?["#d57588","#ffd1b3"]:["#d7a76e","#ffddad"];
+    for(let k=0;k<8;k++){
+      const x=12+random()*165,y=27+random()*28,len=12+random()*42;
+      const gradient=g.createLinearGradient(x,y,x+len,y);
+      gradient.addColorStop(0,"transparent");gradient.addColorStop(.48,glazes[k%2]);gradient.addColorStop(1,"transparent");
+      g.strokeStyle=gradient;g.lineWidth=1+random();g.globalAlpha=.45+random()*.27;
+      g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+len*.48,y-3,x+len,y-5-random()*6);g.stroke();
+    }
+    const points=group.glyph.points;
+    for(let i=0;i<Math.min(grainCount,points.length);i++){
+      const u=points[i].u/group.glyph.width,v=points[i].v/group.glyph.height;
+      const x=120+u*220,y=44+v*56+u*u*13;
+      const depth=random(),diameter=depth>.96?21:4.6+depth*7.7;
+      g.globalAlpha=.63+depth*.37;
+      g.drawImage(colors[depth>.86?2:depth>.40?1:0],x-diameter/2,y-diameter/2,diameter,diameter);
+      if(group.t<.52 && depth>.86){
+        g.globalAlpha=(1-group.t/.52)*.78;
+        g.drawImage(colors[2],x-diameter*.63,y-diameter*.63,diameter*1.26,diameter*1.26);
+      }
+    }
+    return tile;
+  }
+  groups.forEach(group=>{group.texture=grains(group);});
+  const sorted=groups.slice();
   const stars=Array.from({length:96},()=>({x:random(),y:random(),depth:random(),phase:random()*tau}));
   const lights=Array.from({length:185},(_,i)=>({t:(i+.5)/185,seed:random(),r:random()}));
   let w,h,height,radius,top,cx,phase=0,inertia=0,frame,last=0,cursor=null;
@@ -77,10 +126,11 @@ function createTree(canvas, records, featured, onRead) {
     ctx.clearRect(0,0,w,h);
     for(const s of stars){
       const x=(w*s.x+Math.sin(sec*.13+s.phase)*7+w)%w,y=(s.y*h+sec*(2+s.depth*6))%h;
-      ctx.fillStyle=s.depth>.85?"#ecd5a1":"#b9cacc";ctx.globalAlpha=(.1+s.depth*.4)*(1-.78*mix);
-      ctx.fillRect(x,y,1+s.depth*.7,1+s.depth*.7);
+      ctx.globalAlpha=(.13+s.depth*.57)*(1-.78*mix);
+      const d=1.9+3.6*s.depth;
+      ctx.drawImage(s.depth>.8?gilt[1]:frost[1],x-d/2,y-d/2,d,d);
     }
-    for(const bin of bins)bin.length=0;
+
     for(const g of groups){
       const a=g.angle+phase,z=Math.cos(a),sx=Math.sin(a);
       g.z=z;
@@ -101,50 +151,49 @@ function createTree(canvas, records, featured, onRead) {
         g.button.style.visibility=z>-.05&&progress<.06?"visible":"hidden";
         g.button.style.transform=`translate(${g.x}px,${g.y}px) translate(-50%,-50%)`;
       }
-      if(g===selected)continue;
-      const lit=(z+1)/2;
-      const bin=g.tint>.92?8:g.tint>.76?5+Math.floor(lit*2):Math.min(4,Math.floor(lit*4.8));
-      const dest=bins[bin];
-      const points=g.glyph.points;
-      for(let i=0;i<Math.min(points.length,42);i++){
-        const u=points[i].u/g.glyph.width,v=points[i].v/g.glyph.height;
-        dest.push(g.x+u*g.span,g.y+u*g.span*g.slope+v*height*.027);
-      }
     }
-    const dot=clamp(height*.0027,1.05,1.9);
-    bins.forEach((bin,i)=>{
-      ctx.fillStyle=palette[i];ctx.globalAlpha=(.55+Math.min(i,4)*.085)*(1-.91*mix);
-      const r=i>4?dot*1.12:dot;
-      for(let j=0;j<bin.length;j+=2)ctx.fillRect(bin[j],bin[j+1],r,r);
-    });
+    sorted.sort((a,b)=>a.z-b.z);
+    const dot=clamp(height*.0018,.8,1.3);
+    for(const g of sorted){
+      if(g===selected)continue;
+      const front=(g.z+1)*.5;
+      ctx.globalAlpha=(.23+.77*front**1.2)*(1-.94*mix);
+      ctx.save();ctx.translate(g.x,g.y);
+      ctx.transform(1,g.slope,0,1,0,0);
+      const sw=g.span*240/220,sh=height*.027*88/56;
+      ctx.drawImage(g.texture,-sw/2,-sh/2,sw,sh);
+      ctx.restore();
+    }
     // Fine pin lights define a second, independent helix in the crown.
     for(const l of lights){
       const a=l.t*tau*4.3+phase,z=Math.cos(a);
       const x=cx+Math.sin(a)*radius*(.03+l.t*.98),y=top+height*(.047+l.t*.8)+z*radius*l.t*.17;
       ctx.globalAlpha=(.26+.68*(z+1)/2)*(1-.91*mix)*(.84+.16*Math.sin(sec*1.3+l.seed*20));
-      ctx.fillStyle="#ffe3aa";ctx.fillRect(x,y,dot+1,dot+1);
-      if(l.r>.89)glint(x,y,height*.007);
+      const flare=(l.r>.88?9:4.7)*dot*(1+.32*(1-l.t)*Math.max(0,z));
+      ctx.drawImage(gilt[l.r>.6?2:1],x-flare/2,y-flare/2,flare,flare);
+      if(l.r>.96){ctx.fillStyle="#ffe1c1";glint(x,y,height*.0055);}
     }
-    ctx.globalAlpha=1-.94*mix;const r=height*.043;
-    const halo=ctx.createRadialGradient(cx,top,0,cx,top,r*2.5);
-    halo.addColorStop(0,"#ffdb8dcc");halo.addColorStop(.32,"#ffca7d41");halo.addColorStop(1,"#eab25a00");
-    ctx.fillStyle=halo;ctx.fillRect(cx-r*2.5,top-r*2.5,r*5,r*5);ctx.fillStyle="#ffedbc";glint(cx,top,r);
+    ctx.globalAlpha=1-.94*mix;const r=height*.039;
+    const halo=ctx.createRadialGradient(cx,top,0,cx,top,r*3.3);
+    halo.addColorStop(0,"#ffe7c4c9");halo.addColorStop(.27,"#f6af962f");halo.addColorStop(1,"#aa627400");
+    ctx.fillStyle=halo;ctx.fillRect(cx-r*3.3,top-r*3.3,r*6.6,r*6.6);ctx.save();ctx.translate(cx,top);ctx.rotate(Math.PI/4);ctx.fillStyle="#d9a58c";glint(0,0,r*.54);ctx.restore();
+    ctx.fillStyle="#fff1d7";glint(cx,top,r);
     if(selected){
       const g=selected,points=g.glyph.points,zoom=Math.min(1.45,(w-48)/g.glyph.width);
       const dx=cx-g.x,dy=h*.46-g.y;
       // The particles arrive on the actual glyph strokes. Restore subpixel
       // coverage at rest so fine counters remain open at phone sizes.
       const ink=smooth(clamp((progress-.86)/.14));
-      for(let i=0;i<points.length;i++){
+      for(let i=0;ink<1 && i<points.length;i++){
         const {u,v}=points[i],ux=u/g.glyph.width,uy=v/g.glyph.height;
         const t=smooth(clamp((progress-(i%17)*.006)/.90));
-        if(i>=42 && t<.015)continue;
+        if(i>=grainCount && t<.015)continue;
         const curve=Math.sin(Math.PI*t);
         const px=g.x+dx*t+ux*g.span*(1-t)+u*zoom*t+curve*Math.sin(i*.71)*radius*.24;
         const py=g.y+dy*t+(ux*g.span*g.slope+uy*height*.027)*(1-t)+v*zoom*t+curve*(Math.cos(i*.31)*height*.09-height*.11);
-        ctx.globalAlpha=(i<42?.98:clamp(t*5))*(1-ink*.97);
-        ctx.fillStyle=i%7===0?"#ffdaa3":"#fff0ca";
-        const diameter=dot*(1-t)+2.25*zoom*t;ctx.fillRect(px,py,diameter,diameter);
+        ctx.globalAlpha=(i<grainCount?.98:clamp(t*5))*(1-ink*.97);
+        const diameter=(dot*3.2+zoom*2.8*t)*(i%11===0?1.24:1);
+        ctx.drawImage(i%11===0?gilt[2]:i%5===0?jade[2]:frost[2],px-diameter/2,py-diameter/2,diameter,diameter);
       }
       if(ink>.001){
         ctx.save();ctx.translate(cx,h*.46);ctx.scale(zoom,zoom);

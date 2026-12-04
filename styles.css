@@ -44,9 +44,9 @@ footer h1{color:#f0e1bb;letter-spacing:.12em}footer p{color:#cccfb5}
 @media(prefers-reduced-motion:reduce){.art::after{animation:none}}
 
 /* Night sky and live point cloud. Light carries the scene's hierarchy. */
-main{background:radial-gradient(ellipse at 50% 74%,#123c35 0%,#0b2729 26%,#091b23 54%,#040d16 92%)}
+main{background:radial-gradient(ellipse at 42% 58%,#123c40 0%,transparent 43%),radial-gradient(ellipse at 73% 60%,#252039 0%,transparent 53%),linear-gradient(160deg,#091427,#0b1929 48%,#101a2b)}
 main::before{inset:0;border:0;box-shadow:none;background:radial-gradient(ellipse at 70% 16%,#719e8410,transparent 40%),linear-gradient(110deg,transparent 20%,#8fbfad06 31%,transparent 52%)}
-.cluster-name{position:absolute;top:0;left:0;z-index:1;min-height:44px;min-width:56px;border:0;background:transparent;color:#fff2c8;font:600 1rem "Songti SC",serif;letter-spacing:.13em;text-shadow:0 1px 5px #021612,0 0 10px #001c17,1px 1px 2px #051c1a;will-change:transform}
+.cluster-name{position:absolute;top:0;left:0;z-index:1;min-height:44px;min-width:56px;border:0;background:transparent;color:#f4ecdf;font:600 1rem "Songti SC",serif;letter-spacing:.13em;text-shadow:0 1px 5px #021612,0 0 10px #001c17,1px 1px 2px #051c1a;will-change:transform}
 .cluster-name::before{content:"✦";margin-right:4px;color:#ffdaa1;font-size:.72em}
 .cluster-name:hover,.cluster-name:focus-visible{color:#fff9dd;text-decoration:underline;text-underline-offset:4px}
 #pick{touch-action:none}
@@ -55,3 +55,5 @@ footer{transition:opacity .4s}body.reading-sky footer{opacity:.1}
 #letter[open]{animation:appear-letter .5s ease-out both}
 @keyframes appear-letter{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){#letter[open],footer{animation:none;transition:none}}
+
+footer h1{color:#f4e7d8}footer p{color:#b9c8ce}header{color:#e3ded5}header small{color:#adbfc8}#find{background:#111d30b8;color:#e6ded1;border-color:#8294a05e}
