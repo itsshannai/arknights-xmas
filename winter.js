@@ -3,17 +3,6 @@ const pick=document.querySelector("#pick");
 const letter=document.querySelector("#letter");
 const library=document.querySelector("#library");
 const search=document.querySelector("#search");
-const featured=[["能天使","企鹅物流"],["银灰","喀兰贸易"],["阿米娅","罗德岛"]].map(([name,office])=>{
-  const index=wishes.findIndex(record=>record.name===name);
-  const button=document.createElement("button");
-  button.className="cluster-name";
-  button.setAttribute("aria-label",name+"的来信");
-  button.title=office+" · "+name;
-  button.textContent=name;
-  stage.append(button);
-  button.addEventListener("click",()=>openWish(index));
-  return {index,button};
-});
 function readLetter(index){
   const record=wishes[index],portrait=document.querySelector("#portrait");
   const collection=record.christmasSkin?"christmas":"operators";
@@ -31,38 +20,38 @@ const visit=document.querySelector("#visit-deck");
 const back=document.querySelector("#return-room");
 let tree;
 let letterTrigger;
-visit.addEventListener("click",()=>{
-  room.hidden=true;
-  stage.hidden=false;
-  document.body.classList.add("on-deck");
-  if(!tree)tree=createTree(stage.querySelector("canvas"),wishes,featured,readLetter);
-  else tree.setVisible(true);
-  back.focus({preventScroll:true});
-});
-back.addEventListener("click",()=>{
-  tree.setVisible(false);
-  stage.hidden=true;
-  room.hidden=false;
-  document.body.classList.remove("on-deck","reading-sky");
-  visit.focus({preventScroll:true});
-});
-for(const button of document.querySelectorAll("#first-letter,#seal")){
-  button.addEventListener("click",()=>openWish(wishes.findIndex(r=>r.id==="char_002_amiya")));
+const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
+let onDeck=false;
+let sceneAnimation;
+function changeScene(toDeck){
+  if(toDeck===onDeck)return;
+  onDeck=toDeck;
+  sceneAnimation?.cancel();
+  const arriving=toDeck?stage:room, leaving=toDeck?room:stage;
+  leaving.inert=true;arriving.inert=false;arriving.hidden=false;
+  document.body.classList.toggle("on-deck",toDeck);
+  if(toDeck){
+    if(!tree)tree=createTree(stage.querySelector("canvas"),wishes,readLetter);
+    tree.setVisible(true);
+  }else tree.setVisible(false);
+  document.querySelector("header small").textContent=toDeck?"罗德岛 · 甲板":"罗德岛邮务室";
+  (toDeck?pick:visit).focus({preventScroll:true});
+  if(reduceMotion.matches){leaving.hidden=true;return;}
+  arriving.style.zIndex=2;leaving.style.zIndex=1;
+  sceneAnimation=arriving.animate([
+    {opacity:0,transform:toDeck?"scale(1.025)":"scale(.988)"},
+    {opacity:1,transform:"scale(1)"}
+  ],{duration:460,easing:"cubic-bezier(.22,.65,.3,1)"});
+  sceneAnimation.onfinish=()=>{leaving.hidden=true;};
 }
-const senders=document.querySelector(".senders");
-for(const [name,office] of [["能天使","企鹅物流"],["银灰","喀兰贸易"],["阿米娅","罗德岛"]]){
-  const index=wishes.findIndex(r=>r.name===name);
-  const button=document.createElement("button");
-  button.className="sender";
-  button.innerHTML='<span class="stamp"><img alt="" src="assets/post-'+wishes[index].id+'.webp"></span><span><strong>'+name+'</strong><small>'+office+'</small></span><i aria-hidden="true">↗</i>';
-  button.setAttribute("aria-label","拆开"+name+"的来信");
-  button.addEventListener("click",()=>openWish(index));
-  senders.append(button);
-}
+visit.addEventListener("click",()=>changeScene(true));
+document.querySelector("#seal").addEventListener("click",()=>changeScene(true));
+back.addEventListener("click",()=>changeScene(false));
 function openWish(index){
-  letterTrigger=library.open?document.querySelector("#find"):document.activeElement;
-  if(library.open)library.close();
-  if(stage.hidden)readLetter(index);
+  const fromSearch=library.open;
+  letterTrigger=fromSearch?document.querySelector("#find"):pick;
+  if(fromSearch)library.close();
+  if(fromSearch||!onDeck)readLetter(index);
   else tree.select(index);
 }
 let start=null,lastX=0,dragged=false;
@@ -73,7 +62,8 @@ pick.addEventListener("pointerdown",event=>{
 });
 pick.addEventListener("pointermove",event=>{
   if(!event.isPrimary||tree.busy)return;
-  tree.touch(event.clientX,event.clientY);
+  const rect=pick.getBoundingClientRect();
+  tree.touch(event.clientX-rect.left,event.clientY-rect.top);
   if(!start)return;
   if(Math.hypot(event.clientX-start.x,event.clientY-start.y)>6)dragged=true;
   if(dragged)tree.turn(event.clientX-lastX);
@@ -81,7 +71,7 @@ pick.addEventListener("pointermove",event=>{
 });
 pick.addEventListener("lostpointercapture",()=>{start=null;});
 letter.addEventListener("close",()=>{
-  if(!stage.hidden)tree.returnHome();
+  if(onDeck)tree.returnHome();
   if(letterTrigger?.isConnected)letterTrigger.focus({preventScroll:true});
 });
 document.addEventListener("keydown",event=>{
@@ -90,15 +80,26 @@ document.addEventListener("keydown",event=>{
 pick.addEventListener("click",event=>{
   if(event.detail&&dragged){dragged=false;return;}
   if(tree.busy)return;
-  const index=event.detail?tree.pick(event.clientX,event.clientY):Math.floor(Math.random()*wishes.length);
+  const rect=pick.getBoundingClientRect();
+  const index=event.detail?tree.pick(event.clientX-rect.left,event.clientY-rect.top):Math.floor(Math.random()*wishes.length);
   if(index!==null)openWish(index);
 });
-for (const dialog of [letter,library]) {
-  dialog.querySelector(".close").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", event => {
+for(const dialog of [letter,library]){
+  let closing=false;
+  function dismiss(){
+    if(closing||!dialog.open)return;
+    if(reduceMotion.matches){dialog.close();return;}
+    closing=true;
+    const fold=dialog.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(7px) scale(.985)"}],
+      {duration:140,easing:"ease-in"});
+    fold.onfinish=()=>{closing=false;if(dialog.open)dialog.close();};
+  }
+  dialog.querySelector(".close").addEventListener("click",dismiss);
+  dialog.addEventListener("cancel",e=>{e.preventDefault();dismiss();});
+  dialog.addEventListener("click",event=>{
     if(event.target!==dialog)return;
     const rect=dialog.getBoundingClientRect();
-    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();
+    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dismiss();
   });
 }
 function filterRoster() {

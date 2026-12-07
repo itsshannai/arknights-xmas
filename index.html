@@ -3,28 +3,27 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#041a1d"><title>星语之树 · 罗德岛圣诞夜</title>
-<link rel="stylesheet" href="styles.css?v=898830b9b2ea">
-<script defer src="wishes.js?v=9acfd958e2e1"></script><script defer src="tree.js?v=0349e66b2015"></script><script defer src="winter.js?v=9783514a596e"></script>
+<link rel="stylesheet" href="styles.css?v=3e52df0ed5b7">
+<script defer src="wishes.js?v=9acfd958e2e1"></script><script defer src="tree.js?v=26f4eeb4ec97"></script><script defer src="winter.js?v=ff5026b22e28"></script>
 </head>
 <body>
 <main>
 <header><span class="brand-mark" aria-hidden="true">♜</span><span>RHODES ISLAND<small>罗德岛邮务室</small></span></header>
 <button id="find" class="glass">查找来信 <span aria-hidden="true">⌕</span></button>
 <section id="mailroom" aria-labelledby="invitation">
-<div class="room-art"><img src="assets/christmas-mailroom.webp" alt="" fetchpriority="high"><canvas id="weather" aria-hidden="true"></canvas><button id="seal" aria-label="打开阿米娅递来的信" title="打开阿米娅递来的信"></button></div>
+<div class="room-art"><img src="assets/christmas-mailroom.webp" alt="" fetchpriority="high"><canvas id="weather" aria-hidden="true"></canvas><button id="seal" aria-label="去树下拆信" title="去树下拆信" tabindex="-1"></button></div>
 <div class="invitation">
 <p class="dateline"><span aria-hidden="true"></span> 12 / 25 · 罗德岛本舰</p>
 <h1 id="invitation">圣夜来信</h1>
 <p class="english-title" lang="en">Christmas Letters</p>
-<p class="intro">博士，今晚的第一封信，<br>我想亲手交给你。</p>
-<div class="actions"><button id="first-letter">拆开阿米娅的信 <span aria-hidden="true">↗</span></button><button id="visit-deck">去看祝福树 <span aria-hidden="true">→</span></button></div>
+<p class="intro">甲板上的树亮了。<br>博士，挑一盏灯，拆封信吧。</p>
+<div class="actions"><button id="visit-deck">去树下拆信 <span aria-hidden="true">→</span></button></div>
 </div>
-<div class="dispatch"><div class="dispatch-title"><span lang="en">AIR MAIL</span><strong>今夜寄件人</strong></div><div class="senders"></div></div>
 </section>
 <section class="stage" aria-label="甲板上的祝福树" hidden>
-<canvas aria-hidden="true"></canvas><button id="pick" aria-label="从星语树上读一封祝福"></button>
+<img class="hangar" src="assets/winter-hangar.webp" alt="" decoding="async"><canvas aria-hidden="true"></canvas><button id="pick" aria-label="从树上拆一封信"></button>
 <button id="return-room">← 返回邮务室</button>
-<footer><h2>星语之树</h2><p>拨动星枝，点亮一封祝福</p></footer>
+<footer><h2>甲板上的圣诞树</h2><p>点一盏灯，拆开挂在枝头的信。</p></footer>
 </section>
 </main>
 <dialog id="letter" aria-labelledby="sender">
