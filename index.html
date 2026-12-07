@@ -3,33 +3,23 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#041a1d"><title>星语之树 · 罗德岛圣诞夜</title>
-<link rel="stylesheet" href="styles.css?v=3e52df0ed5b7">
-<script defer src="wishes.js?v=9acfd958e2e1"></script><script defer src="tree.js?v=26f4eeb4ec97"></script><script defer src="winter.js?v=ff5026b22e28"></script>
+<link rel="stylesheet" href="styles.css?v=cc37cbfe1b0a">
+<script defer src="wishes.js?v=9acfd958e2e1"></script><script defer src="tree.js?v=4d23f8a291a7"></script><script defer src="winter.js?v=eac918b340b1"></script>
 </head>
 <body>
 <main>
-<header><span class="brand-mark" aria-hidden="true">♜</span><span>RHODES ISLAND<small>罗德岛邮务室</small></span></header>
+<header><span class="brand-mark" aria-hidden="true">♜</span><span>RHODES ISLAND<small>罗德岛甲板</small></span></header>
 <button id="find" class="glass">查找来信 <span aria-hidden="true">⌕</span></button>
-<section id="mailroom" aria-labelledby="invitation">
-<div class="room-art"><img src="assets/christmas-mailroom.webp" alt="" fetchpriority="high"><canvas id="weather" aria-hidden="true"></canvas><button id="seal" aria-label="去树下拆信" title="去树下拆信" tabindex="-1"></button></div>
-<div class="invitation">
-<p class="dateline"><span aria-hidden="true"></span> 12 / 25 · 罗德岛本舰</p>
-<h1 id="invitation">圣夜来信</h1>
-<p class="english-title" lang="en">Christmas Letters</p>
-<p class="intro">甲板上的树亮了。<br>博士，挑一盏灯，拆封信吧。</p>
-<div class="actions"><button id="visit-deck">去树下拆信 <span aria-hidden="true">→</span></button></div>
-</div>
-</section>
-<section class="stage" aria-label="甲板上的祝福树" hidden>
-<img class="hangar" src="assets/winter-hangar.webp" alt="" decoding="async"><canvas aria-hidden="true"></canvas><button id="pick" aria-label="从树上拆一封信"></button>
-<button id="return-room">← 返回邮务室</button>
-<footer><h2>甲板上的圣诞树</h2><p>点一盏灯，拆开挂在枝头的信。</p></footer>
+<section class="stage" aria-labelledby="tree-title">
+<img class="hangar" src="assets/winter-hangar.webp" alt="" fetchpriority="high"><canvas aria-hidden="true"></canvas>
+<div class="letters" role="group" aria-label="枝头的匿名来信"></div>
+<footer><p class="dateline">12 / 25 · 罗德岛甲板</p><h1 id="tree-title">圣夜来信</h1><p>博士，摘一封枝头的信吧。</p></footer>
 </section>
 </main>
 <dialog id="letter" aria-labelledby="sender">
 <button class="close" aria-label="收起贺卡">×</button>
 <div class="letter-sheet"><div class="art"><span class="postmark" aria-hidden="true">冬邮<br>12·25</span><img id="portrait" alt=""></div>
-<div class="paper"><small>博士亲启</small><h2 id="sender"></h2><p id="message"></p><div class="credit">同人来信 · <a id="source" target="_blank" rel="noopener">游戏立绘出处</a></div></div></div>
+<div class="paper"><small>博士亲启</small><h2 id="sender"></h2><p id="message"></p><button id="finish-reading" type="button">读完了，回到树下 <span aria-hidden="true">↗</span></button><div class="credit">同人来信 · <a id="source" target="_blank" rel="noopener">游戏立绘出处</a></div></div></div>
 </dialog>
 <dialog id="library" aria-labelledby="list-title"><button class="close" aria-label="关闭名录">×</button><h2 id="list-title">冬邮名录</h2><input id="search" type="search" placeholder="输入干员名或英文代号" aria-label="搜索干员"><p id="count" role="status"></p><div id="results"></div></dialog>
 </body></html>
