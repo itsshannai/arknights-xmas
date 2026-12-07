@@ -100,6 +100,7 @@ function createTree(canvas, records, featured, onRead) {
   const stars=Array.from({length:96},()=>({x:random(),y:random(),depth:random(),phase:random()*tau}));
   const lights=Array.from({length:185},(_,i)=>({t:(i+.5)/185,seed:random(),r:random()}));
   let w,h,height,radius,top,cx,phase=0,inertia=0,frame,last=0,cursor=null;
+  let visible=true;
   let selected=null,progress=0,direction=0,readyAt=0,frozen=false;
   function resize(){
     const b=canvas.getBoundingClientRect();w=b.width;h=b.height;cx=w/2;
@@ -164,6 +165,26 @@ function createTree(canvas, records, featured, onRead) {
       ctx.drawImage(g.texture,-sw/2,-sh/2,sw,sh);
       ctx.restore();
     }
+    // The copper wire darkens behind the crown. Tiny sealed letters hang on
+    // its front-facing turns, with warm light caught on the fold of each flap.
+    let lastLamp=null;
+    for(const light of lights){
+      const angle=light.t*tau*4.3+phase,depth=Math.cos(angle);
+      const x=cx+Math.sin(angle)*radius*(.03+light.t*.98);
+      const y=top+height*(.047+light.t*.8)+depth*radius*light.t*.17;
+      if(lastLamp && depth>.06){
+        ctx.globalAlpha=(1-mix)*depth*.72;
+        ctx.lineWidth=.7*dot;ctx.strokeStyle="#dca16f";ctx.beginPath();
+        ctx.moveTo(lastLamp.x,lastLamp.y);ctx.quadraticCurveTo((lastLamp.x+x)/2,(lastLamp.y+y)/2+dot*2.7,x,y);ctx.stroke();
+        if(light.seed>.91){
+          const size=(3.7+light.t*3.4)*dot;ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(angle)*.28);
+          ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,size*.65);ctx.stroke();
+          ctx.fillStyle="#f4dbab";ctx.fillRect(-size*.72,size*.65,size*1.44,size);
+          ctx.beginPath();ctx.moveTo(-size*.72,size*.65);ctx.lineTo(0,size*1.22);ctx.lineTo(size*.72,size*.65);ctx.strokeStyle="#9f6854";ctx.stroke();ctx.restore();
+        }
+      }
+      lastLamp={x,y};
+    }
     // Fine pin lights define a second, independent helix in the crown.
     for(const l of lights){
       const a=l.t*tau*4.3+phase,z=Math.cos(a);
@@ -222,11 +243,16 @@ function createTree(canvas, records, featured, onRead) {
     if(reduced.matches && selected){if(direction<0){selected=null;progress=0;}else if(!frozen){frozen=true;progress=1;onRead(selected.index);}direction=0;}
     if(!selected)document.body.classList.remove("reading-sky");
     draw(performance.now(),0);
-    if(!document.hidden&&!reduced.matches)frame=requestAnimationFrame(tick);
+    if(visible&&!document.hidden&&!reduced.matches)frame=requestAnimationFrame(tick);
   }
   new ResizeObserver(resize).observe(canvas);document.addEventListener("visibilitychange",resume);reduced.addEventListener("change",resume);
   resize();resume();
   return {
+    setVisible(value){
+      visible=value;
+      if(!value){selected=null;direction=0;progress=0;frozen=false;}
+      resume();
+    },
     touch(x,y){cursor={x,y,time:performance.now()};},
     turn(dx){phase+=dx*.006;inertia=reduced.matches?0:dx*.00005;draw(performance.now(),0);},
     pick(x,y){
