@@ -1142,6 +1142,7 @@ const wishes = [
  },
  {
   "id": "char_002_amiya",
+  "scenic": true,
   "christmasSkin": "阿米娅的圣夜",
   "name": "阿米娅",
   "alias": "Amiya",
@@ -2071,6 +2072,7 @@ const wishes = [
  },
  {
   "id": "char_103_angel",
+  "scenic": true,
   "christmasSkin": "能天使的圣夜",
   "name": "能天使",
   "alias": "Exusiai",
@@ -2864,6 +2866,7 @@ const wishes = [
  },
  {
   "id": "char_172_svrash",
+  "scenic": true,
   "christmasSkin": "银灰的圣夜",
   "name": "银灰",
   "alias": "SilverAsh",

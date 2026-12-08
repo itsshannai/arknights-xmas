@@ -22,8 +22,9 @@ function showLetter(index,button){
   if(fromLibrary)library.close();
   tree.pause(true);
   const art=document.querySelector(".art");
-  art.style.backgroundImage='url("assets/'+(scene===4?"winter-deck.webp":"letter-scene-"+scene+".webp")+'")';
-  portrait.src="assets/"+(record.christmasSkin?"christmas":"operators")+"/"+record.id+".webp";
+  art.classList.toggle("scenic",record.scenic===true);
+  art.style.backgroundImage=record.scenic?"none":'url("assets/'+(scene===4?"winter-deck.webp":"letter-scene-"+scene+".webp")+'")';
+  portrait.src="assets/"+(record.scenic?"christmas-scenes":record.christmasSkin?"christmas":"operators")+"/"+record.id+".webp";
   portrait.alt=record.name+" · "+(record.christmasSkin||record.skin||"初始立绘");
   document.querySelector("#sender").textContent=record.name;
   document.querySelector("#message").textContent=record.wish;
@@ -66,3 +67,12 @@ for(const dialog of [letter,library]){
   });
 }
 finish.addEventListener("click",()=>letter.close());
+
+// Review links can open a single illustration without adding featured senders to the tree.
+function letterFromLink(){
+  const id=new URLSearchParams(location.hash.slice(1)).get("letter");
+  const index=wishes.findIndex(record=>record.id===id);
+  if(index>=0&&!letter.open&&!library.open)showLetter(index,stage.querySelector(".mail-hook"));
+}
+letterFromLink();
+window.addEventListener("hashchange",letterFromLink);

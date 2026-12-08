@@ -45,3 +45,8 @@ dialog::backdrop{background:#06101d99;backdrop-filter:blur(6px)}dialog[open]{ani
 #finish-reading{border:0;border-bottom:1px solid #816a50;color:#59442f;background:none;padding:8px 0;font:600 15px var(--serif);margin:4px 0 14px}
 @media(max-width:700px){main{min-height:460px}.hangar{mask-image:linear-gradient(0deg,transparent,#000 14%,#000 90%,transparent)}footer{left:6vw;top:auto;bottom:5%;max-width:92%}footer h1{font-size:clamp(32px,9vw,44px);margin:4px 0 8px}footer p{font-size:15px}.mail-hook{width:49px;height:50px}.letter-sheet{display:block}.art{height:min(45svh,390px)}.paper{padding:17px 22px}.paper h2{font-size:24px;margin:4px 0}.paper p{font-size:16px;line-height:1.6;margin:8px 0}.brand-mark{width:26px;height:30px;font-size:22px}header{font-size:.68rem}header small{font-size:.63rem}#find{min-height:38px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){.pendant,.in-flight .flap,dialog[open]{animation:none}.pendant{transform:rotate(var(--tilt))}.envelope{transition:none}}
+
+.art.scenic{height:auto;padding:0;background:#20282b;align-self:center}
+.art.scenic::before{display:none}
+.art.scenic img{display:block;width:100%;height:auto;filter:none}
+.art.scenic .postmark{display:none}
