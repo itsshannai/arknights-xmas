@@ -2849,6 +2849,7 @@ const wishes = [
  },
  {
   "id": "char_2023_ling",
+  "scenic": true,
   "christmasSkin": "令的圣夜",
   "name": "令",
   "alias": "Ling",
@@ -2872,6 +2873,7 @@ const wishes = [
  },
  {
   "id": "char_245_cello",
+  "scenic": true,
   "christmasSkin": "塑心的圣夜",
   "name": "塑心",
   "alias": "Virtuosa",
@@ -2887,6 +2889,7 @@ const wishes = [
  },
  {
   "id": "char_250_phatom",
+  "scenic": true,
   "christmasSkin": "傀影的圣夜",
   "name": "傀影",
   "alias": "Phantom",
@@ -2910,6 +2913,7 @@ const wishes = [
  },
  {
   "id": "char_1502_crosly",
+  "scenic": true,
   "christmasSkin": "弑君者的圣夜",
   "name": "弑君者",
   "alias": "Crownslayer",
@@ -2917,6 +2921,7 @@ const wishes = [
  },
  {
   "id": "char_322_lmlee",
+  "scenic": true,
   "christmasSkin": "老鲤的圣夜",
   "name": "老鲤",
   "alias": "Lee",
@@ -2924,6 +2929,7 @@ const wishes = [
  },
  {
   "id": "char_1033_swire2",
+  "scenic": true,
   "christmasSkin": "琳琅诗怀雅的圣夜",
   "name": "琳琅诗怀雅",
   "alias": "Swire the Elegant Wit",
@@ -2956,6 +2962,7 @@ const wishes = [
  },
  {
   "id": "char_474_glady",
+  "scenic": true,
   "christmasSkin": "歌蕾蒂娅的圣夜",
   "name": "歌蕾蒂娅",
   "alias": "Gladiia",
@@ -2963,6 +2970,7 @@ const wishes = [
  },
  {
   "id": "char_437_mizuki",
+  "scenic": true,
   "christmasSkin": "水月的圣夜",
   "name": "水月",
   "alias": "Mizuki",
@@ -2970,6 +2978,7 @@ const wishes = [
  },
  {
   "id": "char_4132_ascln",
+  "scenic": true,
   "christmasSkin": "阿斯卡纶的圣夜",
   "name": "阿斯卡纶",
   "alias": "Ascalon",
@@ -2977,6 +2986,7 @@ const wishes = [
  },
  {
   "id": "char_4246_dminon",
+  "scenic": true,
   "christmasSkin": "国度的圣夜",
   "name": "国度",
   "alias": "Территория",
@@ -2984,6 +2994,7 @@ const wishes = [
  },
  {
   "id": "char_1023_ghost2",
+  "scenic": true,
   "christmasSkin": "归溟幽灵鲨的圣夜",
   "name": "归溟幽灵鲨",
   "alias": "Specter the Unchained",
@@ -2991,6 +3002,7 @@ const wishes = [
  },
  {
   "id": "char_4217_makoto",
+  "scenic": true,
   "christmasSkin": "结城理的圣夜",
   "name": "结城理",
   "alias": "Makoto Yuki",
@@ -2998,6 +3010,7 @@ const wishes = [
  },
  {
   "id": "char_4048_doroth",
+  "scenic": true,
   "christmasSkin": "多萝西的圣夜",
   "name": "多萝西",
   "alias": "Dorothy",
@@ -3005,6 +3018,7 @@ const wishes = [
  },
  {
   "id": "char_4123_ela",
+  "scenic": true,
   "christmasSkin": "艾拉的圣夜",
   "name": "艾拉",
   "alias": "Ela",
@@ -3012,6 +3026,7 @@ const wishes = [
  },
  {
   "id": "char_2027_wang",
+  "scenic": true,
   "christmasSkin": "望的圣夜",
   "name": "望",
   "alias": "Wang",
@@ -3019,6 +3034,7 @@ const wishes = [
  },
  {
   "id": "char_1039_thorn2",
+  "scenic": true,
   "christmasSkin": "引星棘刺的圣夜",
   "name": "引星棘刺",
   "alias": "Thorns the Lodestar",
@@ -3026,6 +3042,7 @@ const wishes = [
  },
  {
   "id": "char_1015_aglna2",
+  "scenic": true,
   "christmasSkin": "予愿安洁莉娜的圣夜",
   "name": "予愿安洁莉娜",
   "alias": "Angelina the Mellow Wish",
@@ -3033,6 +3050,7 @@ const wishes = [
  },
  {
   "id": "char_147_shining",
+  "scenic": true,
   "christmasSkin": "闪灵的圣夜",
   "name": "闪灵",
   "alias": "Shining",
@@ -3040,6 +3058,7 @@ const wishes = [
  },
  {
   "id": "char_179_cgbird",
+  "scenic": true,
   "christmasSkin": "夜莺的圣夜",
   "name": "夜莺",
   "alias": "Nightingale",
@@ -3047,6 +3066,7 @@ const wishes = [
  },
  {
   "id": "char_003_kalts",
+  "scenic": true,
   "christmasSkin": "凯尔希的圣夜",
   "name": "凯尔希",
   "alias": "Kal'tsit",
@@ -3054,6 +3074,7 @@ const wishes = [
  },
  {
   "id": "char_4042_lumen",
+  "scenic": true,
   "christmasSkin": "流明的圣夜",
   "name": "流明",
   "alias": "Lumen",
@@ -3061,6 +3082,7 @@ const wishes = [
  },
  {
   "id": "char_1016_agoat2",
+  "scenic": true,
   "christmasSkin": "纯烬艾雅法拉的圣夜",
   "name": "纯烬艾雅法拉",
   "alias": "Eyjafjalla the Hvít Aska",
@@ -3068,6 +3090,7 @@ const wishes = [
  },
  {
   "id": "char_1020_reed2",
+  "scenic": true,
   "christmasSkin": "焰影苇草的圣夜",
   "name": "焰影苇草",
   "alias": "Reed The Flame Shadow",
@@ -3076,6 +3099,7 @@ const wishes = [
  },
  {
   "id": "char_4056_titi",
+  "scenic": true,
   "christmasSkin": "缇缇的圣夜",
   "name": "缇缇",
   "alias": "Titi",
@@ -3091,6 +3115,7 @@ const wishes = [
  },
  {
   "id": "char_1052_kalts2",
+  "scenic": true,
   "christmasSkin": "凯尔希·思衡托的圣夜",
   "name": "凯尔希·思衡托",
   "alias": "Kal'tsit·Esperanta",
@@ -3098,6 +3123,7 @@ const wishes = [
  },
  {
   "id": "char_136_hsguma",
+  "scenic": true,
   "christmasSkin": "星熊的圣夜",
   "name": "星熊",
   "alias": "Hoshiguma",
@@ -3105,6 +3131,7 @@ const wishes = [
  },
  {
   "id": "char_202_demkni",
+  "scenic": true,
   "christmasSkin": "塞雷娅的圣夜",
   "name": "塞雷娅",
   "alias": "Saria",
@@ -3112,6 +3139,7 @@ const wishes = [
  },
  {
   "id": "char_423_blemsh",
+  "scenic": true,
   "christmasSkin": "瑕光的圣夜",
   "name": "瑕光",
   "alias": "Blemishine",
@@ -3127,6 +3155,7 @@ const wishes = [
  },
  {
   "id": "char_2014_nian",
+  "scenic": true,
   "christmasSkin": "年的圣夜",
   "name": "年",
   "alias": "Nian",
@@ -3134,6 +3163,7 @@ const wishes = [
  },
  {
   "id": "char_311_mudrok",
+  "scenic": true,
   "christmasSkin": "泥岩的圣夜",
   "name": "泥岩",
   "alias": "Mudrock",
@@ -3141,6 +3171,7 @@ const wishes = [
  },
  {
   "id": "char_4065_judge",
+  "scenic": true,
   "christmasSkin": "斥罪的圣夜",
   "name": "斥罪",
   "alias": "Penance",
@@ -3149,6 +3180,7 @@ const wishes = [
  },
  {
   "id": "char_416_zumama",
+  "scenic": true,
   "christmasSkin": "森蚺的圣夜",
   "name": "森蚺",
   "alias": "Eunectes",
@@ -3156,6 +3188,7 @@ const wishes = [
  },
  {
   "id": "char_4039_horn",
+  "scenic": true,
   "christmasSkin": "号角的圣夜",
   "name": "号角",
   "alias": "Horn",
@@ -3163,6 +3196,7 @@ const wishes = [
  },
  {
   "id": "char_1034_jesca2",
+  "scenic": true,
   "christmasSkin": "涤火杰西卡的圣夜",
   "name": "涤火杰西卡",
   "alias": "Jessica the Liberated",
@@ -3170,6 +3204,7 @@ const wishes = [
  },
  {
   "id": "char_4194_rmixer",
+  "scenic": true,
   "christmasSkin": "信仰搅拌机的圣夜",
   "name": "信仰搅拌机",
   "alias": "Sankta Miksaparato",
@@ -3177,6 +3212,7 @@ const wishes = [
  },
  {
   "id": "char_4230_mcnist",
+  "scenic": true,
   "christmasSkin": "机械师的圣夜",
   "name": "机械师",
   "alias": "Mechanist",
@@ -3184,6 +3220,7 @@ const wishes = [
  },
  {
   "id": "char_2026_yu",
+  "scenic": true,
   "christmasSkin": "余的圣夜",
   "name": "余",
   "alias": "Yu",
@@ -3191,6 +3228,7 @@ const wishes = [
  },
  {
   "id": "char_4235_thumpy",
+  "scenic": true,
   "christmasSkin": "珊比的圣夜",
   "name": "珊比",
   "alias": "Thumpy",
@@ -3206,6 +3244,7 @@ const wishes = [
  },
  {
   "id": "char_264_f12yin",
+  "scenic": true,
   "christmasSkin": "山的圣夜",
   "name": "山",
   "alias": "Mountain",
@@ -3213,6 +3252,7 @@ const wishes = [
  },
  {
   "id": "char_2024_chyue",
+  "scenic": true,
   "christmasSkin": "重岳的圣夜",
   "name": "重岳",
   "alias": "Chongyue",
@@ -3220,6 +3260,7 @@ const wishes = [
  },
  {
   "id": "char_4037_demetr",
+  "scenic": true,
   "christmasSkin": "贝洛内的圣夜",
   "name": "贝洛内",
   "alias": "Bellone",
@@ -3236,6 +3277,7 @@ const wishes = [
  },
  {
   "id": "char_293_thorns",
+  "scenic": true,
   "christmasSkin": "棘刺的圣夜",
   "name": "棘刺",
   "alias": "Thorns",
@@ -3243,6 +3285,7 @@ const wishes = [
  },
  {
   "id": "char_4082_qiubai",
+  "scenic": true,
   "christmasSkin": "仇白的圣夜",
   "name": "仇白",
   "alias": "Qiubai",
@@ -3258,6 +3301,7 @@ const wishes = [
  },
  {
   "id": "char_4088_hodrer",
+  "scenic": true,
   "christmasSkin": "赫德雷的圣夜",
   "name": "赫德雷",
   "alias": "Hoederer",
@@ -3265,6 +3309,7 @@ const wishes = [
  },
  {
   "id": "char_4145_ulpia",
+  "scenic": true,
   "christmasSkin": "乌尔比安的圣夜",
   "name": "乌尔比安",
   "alias": "Ulpianus",
@@ -3272,6 +3317,7 @@ const wishes = [
  },
  {
   "id": "char_4058_pepe",
+  "scenic": true,
   "christmasSkin": "佩佩的圣夜",
   "name": "佩佩",
   "alias": "Pepe",
@@ -3279,6 +3325,7 @@ const wishes = [
  },
  {
   "id": "char_1051_headb2",
+  "scenic": true,
   "christmasSkin": "怒潮凛冬的圣夜",
   "name": "怒潮凛冬",
   "alias": "Zima the Raging Tide",
@@ -3286,6 +3333,7 @@ const wishes = [
  },
  {
   "id": "char_010_chen",
+  "scenic": true,
   "christmasSkin": "陈的圣夜",
   "name": "陈",
   "alias": "Ch'en",
@@ -3293,6 +3341,7 @@ const wishes = [
  },
  {
   "id": "char_4009_irene",
+  "scenic": true,
   "christmasSkin": "艾丽妮的圣夜",
   "name": "艾丽妮",
   "alias": "Irene",
@@ -3300,6 +3349,7 @@ const wishes = [
  },
  {
   "id": "char_4116_blkkgt",
+  "scenic": true,
   "christmasSkin": "锏的圣夜",
   "name": "锏",
   "alias": "Degenbrecher",
@@ -3307,6 +3357,7 @@ const wishes = [
  },
  {
   "id": "char_017_huang",
+  "scenic": true,
   "christmasSkin": "煌的圣夜",
   "name": "煌",
   "alias": "Blaze",
@@ -3314,6 +3365,7 @@ const wishes = [
  },
  {
   "id": "char_1026_gvial2",
+  "scenic": true,
   "christmasSkin": "百炼嘉维尔的圣夜",
   "name": "百炼嘉维尔",
   "alias": "Gavial the Invincible",
@@ -3321,6 +3373,7 @@ const wishes = [
  },
  {
   "id": "char_350_surtr",
+  "scenic": true,
   "christmasSkin": "史尔特尔的圣夜",
   "name": "史尔特尔",
   "alias": "Surtr",
@@ -3328,6 +3381,7 @@ const wishes = [
  },
  {
   "id": "char_4098_vvana",
+  "scenic": true,
   "christmasSkin": "薇薇安娜的圣夜",
   "name": "薇薇安娜",
   "alias": "Viviana",
@@ -3335,6 +3389,7 @@ const wishes = [
  },
  {
   "id": "char_1019_siege2",
+  "scenic": true,
   "christmasSkin": "维娜·维多利亚的圣夜",
   "name": "维娜·维多利亚",
   "alias": "Vina Victoria",
@@ -3342,6 +3397,7 @@ const wishes = [
  },
  {
   "id": "char_1050_chen3",
+  "scenic": true,
   "christmasSkin": "赤刃明霄陈的圣夜",
   "name": "赤刃明霄陈",
   "alias": "Ch'en the Dawnstreak",
@@ -3349,6 +3405,7 @@ const wishes = [
  },
  {
   "id": "char_188_helage",
+  "scenic": true,
   "christmasSkin": "赫拉格的圣夜",
   "name": "赫拉格",
   "alias": "Hellagur",
@@ -3357,6 +3414,7 @@ const wishes = [
  },
  {
   "id": "char_4121_zuole",
+  "scenic": true,
   "christmasSkin": "左乐的圣夜",
   "name": "左乐",
   "alias": "Zuo Le",
@@ -3364,6 +3422,7 @@ const wishes = [
  },
  {
   "id": "char_485_pallas",
+  "scenic": true,
   "christmasSkin": "帕拉斯的圣夜",
   "name": "帕拉斯",
   "alias": "Pallas",
@@ -3371,6 +3430,7 @@ const wishes = [
  },
  {
   "id": "char_1014_nearl2",
+  "scenic": true,
   "christmasSkin": "耀骑士临光的圣夜",
   "name": "耀骑士临光",
   "alias": "Nearl the Radiant Knight",
@@ -3378,6 +3438,7 @@ const wishes = [
  },
  {
   "id": "char_4011_lessng",
+  "scenic": true,
   "christmasSkin": "止颂的圣夜",
   "name": "止颂",
   "alias": "Lessing",
@@ -3385,6 +3446,7 @@ const wishes = [
  },
  {
   "id": "char_1032_excu2",
+  "scenic": true,
   "christmasSkin": "圣约送葬人的圣夜",
   "name": "圣约送葬人",
   "alias": "Executor the Ex Foedere",
@@ -3392,6 +3454,7 @@ const wishes = [
  },
  {
   "id": "char_4010_etlchi",
+  "scenic": true,
   "christmasSkin": "隐德来希的圣夜",
   "name": "隐德来希",
   "alias": "Entelechia",
@@ -3400,6 +3463,7 @@ const wishes = [
  },
  {
   "id": "char_4064_mlynar",
+  "scenic": true,
   "christmasSkin": "玛恩纳的圣夜",
   "name": "玛恩纳",
   "alias": "Młynar",
@@ -3407,6 +3471,7 @@ const wishes = [
  },
  {
   "id": "char_1043_leizi2",
+  "scenic": true,
   "christmasSkin": "司霆惊蛰的圣夜",
   "name": "司霆惊蛰",
   "alias": "Leizi the Thunderbringer",
@@ -3414,6 +3479,7 @@ const wishes = [
  },
  {
   "id": "char_4247_oxi",
+  "scenic": true,
   "christmasSkin": "塔露拉的圣夜",
   "name": "塔露拉",
   "alias": "Talulah",
@@ -3421,6 +3487,7 @@ const wishes = [
  },
  {
   "id": "char_4231_clemnt",
+  "scenic": true,
   "christmasSkin": "克莱门莎的圣夜",
   "name": "克莱门莎",
   "alias": "Clementia",
@@ -3428,6 +3495,7 @@ const wishes = [
  },
  {
   "id": "char_4214_cairn",
+  "scenic": true,
   "christmasSkin": "响石的圣夜",
   "name": "响石",
   "alias": "Cairn",
@@ -3435,6 +3503,7 @@ const wishes = [
  },
  {
   "id": "char_230_savage",
+  "scenic": true,
   "christmasSkin": "暴行的圣夜",
   "name": "暴行",
   "alias": "Savage",
@@ -3442,6 +3511,7 @@ const wishes = [
  },
  {
   "id": "char_282_catap",
+  "scenic": true,
   "christmasSkin": "空爆的圣夜",
   "name": "空爆",
   "alias": "Catapult",
@@ -3449,6 +3519,7 @@ const wishes = [
  },
  {
   "id": "char_283_midn",
+  "scenic": true,
   "christmasSkin": "月见夜的圣夜",
   "name": "月见夜",
   "alias": "Midnight",
@@ -3456,6 +3527,7 @@ const wishes = [
  },
  {
   "id": "char_137_brownb",
+  "scenic": true,
   "christmasSkin": "猎蜂的圣夜",
   "name": "猎蜂",
   "alias": "Beehunter",
@@ -3463,6 +3535,7 @@ const wishes = [
  },
  {
   "id": "char_347_jaksel",
+  "scenic": true,
   "christmasSkin": "杰克的圣夜",
   "name": "杰克",
   "alias": "Jackie",
@@ -3470,6 +3543,7 @@ const wishes = [
  },
  {
   "id": "char_164_nightm",
+  "scenic": true,
   "christmasSkin": "夜魔的圣夜",
   "name": "夜魔",
   "alias": "Nightmare",
@@ -3477,6 +3551,7 @@ const wishes = [
  },
  {
   "id": "char_220_grani",
+  "scenic": true,
   "christmasSkin": "格拉尼的圣夜",
   "name": "格拉尼",
   "alias": "Grani",
@@ -3484,6 +3559,7 @@ const wishes = [
  },
  {
   "id": "char_263_skadi",
+  "scenic": true,
   "christmasSkin": "斯卡蒂的圣夜",
   "name": "斯卡蒂",
   "alias": "Skadi",
