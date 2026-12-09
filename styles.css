@@ -50,3 +50,42 @@ dialog::backdrop{background:#06101d99;backdrop-filter:blur(6px)}dialog[open]{ani
 .art.scenic::before{display:none}
 .art.scenic img{display:block;width:100%;height:auto;filter:none}
 .art.scenic .postmark{display:none}
+
+/* The room painting, canvas glints and letter hooks share one coordinate space. */
+main{min-height:360px}
+.hangar{mask-image:none}
+.stage::after{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(90deg,#061519b8,transparent 44%),linear-gradient(180deg,#04101466,transparent 20%);z-index:0}
+.stage canvas,.letters,footer,#desk-letter{z-index:1}
+header,#find{top:clamp(14px,3.8vh,42px)}
+#find{background:#0c211ee6;border-color:#cbb38580;border-radius:22px;font-size:13px;letter-spacing:.05em}
+footer{max-width:42%;top:34%;left:6vw;color:#fff2d2;text-shadow:0 2px 18px #031312}
+footer h1{font-weight:600;letter-spacing:.08em;margin:.17em 0 .25em;font-size:clamp(44px,6.3vw,100px)}
+footer p{color:#f2e2c3;font-size:clamp(15px,1.25vw,20px);line-height:1.7}
+footer .dateline{color:#f0cf8f}
+.mail-hook{width:clamp(49px,4.5vw,78px);height:clamp(49px,5vw,84px)}
+.pendant{animation-duration:5.4s}
+@keyframes swing{from{transform:rotate(calc(var(--tilt) - 2deg))}to{transform:rotate(calc(var(--tilt) + 2deg))}}
+.thread:before{box-shadow:none;background:#b6985f;width:3px;height:4px}
+.envelope::after{content:"";position:absolute;bottom:11%;left:8%;width:20%;height:10%;border-block:1px solid #74573880;transform:rotate(-5deg)}
+.mail-hook:nth-child(2n) .envelope{background:linear-gradient(24deg,#a89478,#ebdabc 56%,#d4be9e)}
+.in-flight .flap{animation-delay:.53s}
+#desk-letter{position:absolute;left:57%;top:86%;width:clamp(135px,14vw,190px);min-height:58px;padding:9px 15px 9px 37px;border:1px solid #876e49;background:repeating-linear-gradient(0deg,#6f481209 0 1px,transparent 1px 4px),#ecdab6;color:#423426;transform:translate(-50%,-50%) rotate(-5deg);box-shadow:1px 2px #c3a47e,2px 4px #81674c,3px 8px 10px #29160da3;text-align:left}
+#desk-name{display:block;font:600 15px/1.3 var(--serif)}#desk-letter small{font-size:11px;color:#6d5540}
+.desk-stamp{position:absolute;left:7px;top:9px;writing-mode:vertical-rl;border:1px solid #954338;padding:2px;color:#954338;font:11px var(--serif)}
+#letter{border-color:#b39a71;background:#f4ead3}
+.paper{background:repeating-linear-gradient(0deg,#57431f06 0 1px,transparent 1px 4px);position:relative}
+.paper small{display:inline-block;border-bottom:1px solid #b19270;padding-bottom:7px}
+#letter[open] .art img{animation:print-reveal 1.25s .35s both}
+@keyframes print-reveal{from{opacity:0;clip-path:inset(0 0 100%)}to{opacity:1;clip-path:inset(0)}}
+@media(max-aspect-ratio:1/1){
+  main{min-height:450px}
+  .stage::after{background:linear-gradient(#02151680,transparent 31%)}
+  footer{top:10%;bottom:auto;left:7%;max-width:85%}
+  footer h1{font-size:clamp(36px,7vw,68px);margin:.06em 0}
+  footer p{font-size:clamp(13px,2.6vw,19px)}footer br{display:none}
+  .mail-hook{width:clamp(45px,9.5vw,72px);height:clamp(45px,10vw,72px)}
+}
+@media(max-width:700px){#letter{width:min(440px,calc(100% - 24px))}.letter-sheet{display:flex;flex-direction:column}.paper{width:100%;padding:18px 48px 13px 20px}.art.scenic{width:100%;order:2}.paper p{margin:7px 0}.credit{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#letter[open] .art img{animation:none}}
+
+.wax{display:grid;place-items:center;color:#ffe2aeaa;font:7px/1 Georgia,serif}

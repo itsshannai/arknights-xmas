@@ -1,7 +1,22 @@
 const stage=document.querySelector(".stage"),letter=document.querySelector("#letter"),library=document.querySelector("#library");
 const search=document.querySelector("#search"),find=document.querySelector("#find");
 const finish=document.querySelector("#finish-reading");
-let trigger=null,fromLibrary=false;
+const desk=document.querySelector("#desk-letter");
+const deskName=document.querySelector("#desk-name");
+let trigger=null,fromLibrary=false,currentIndex=-1,deskIndex=-1;
+function placeOnDesk(index){
+  deskIndex=index;desk.hidden=false;
+  deskName.textContent=wishes[index].name+" 的信";
+}
+try{
+  const saved=localStorage.getItem("winter-desk-letter");
+  const index=wishes.findIndex(record=>record.id===saved);
+  if(index>=0)placeOnDesk(index);
+}catch{}
+desk.addEventListener("click",()=>{
+  tree.cancelFlight();
+  if(deskIndex>=0)showLetter(deskIndex,desk);
+});
 const tree=createTree(stage,wishes,showLetter);
 
 // Locations follow the subject of the letter, with explicit places for
@@ -17,6 +32,7 @@ function letterScene(record){
 }
 function showLetter(index,button){
   const record=wishes[index],portrait=document.querySelector("#portrait"),scene=letterScene(record);
+  currentIndex=index;
   fromLibrary=library.open;
   trigger=button;
   if(fromLibrary)library.close();
@@ -35,10 +51,14 @@ function showLetter(index,button){
   letter.showModal();
 }
 letter.addEventListener("close",()=>{
+  if(currentIndex>=0){
+    placeOnDesk(currentIndex);
+    try{localStorage.setItem("winter-desk-letter",wishes[currentIndex].id);}catch{}
+  }
   if(fromLibrary){
     fromLibrary=false;library.showModal();trigger?.focus({preventScroll:true});
   }else{
-    tree.replacePicked();tree.pause(false);trigger?.focus({preventScroll:true});
+    tree.replacePicked();tree.pause(false);(trigger?.hidden?desk:trigger)?.focus({preventScroll:true});
   }
 });
 library.addEventListener("close",()=>{if(!letter.open&&!library.open)tree.pause(false);});

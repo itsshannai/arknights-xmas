@@ -2,18 +2,19 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#041a1d"><title>星语之树 · 罗德岛圣诞夜</title>
-<link rel="stylesheet" href="styles.css?v=cfd07c3800d8">
-<script defer src="wishes.js?v=d6378cfaa2c9"></script><script defer src="tree.js?v=4d23f8a291a7"></script><script defer src="winter.js?v=3fb6766fd0da"></script>
+<meta name="theme-color" content="#041a1d"><title>圣夜来信 · 罗德岛收发室</title>
+<link rel="stylesheet" href="styles.css?v=fcecb517bc60">
+<script defer src="wishes.js?v=d6378cfaa2c9"></script><script defer src="tree.js?v=cfe46dc6c4d5"></script><script defer src="winter.js?v=2b5e3c56e8de"></script>
 </head>
 <body>
 <main>
-<header><span class="brand-mark" aria-hidden="true">♜</span><span>RHODES ISLAND<small>罗德岛甲板</small></span></header>
+<header><span class="brand-mark" aria-hidden="true">♜</span><span>RHODES ISLAND<small>罗德岛收发室</small></span></header>
 <button id="find" class="glass">查找来信 <span aria-hidden="true">⌕</span></button>
 <section class="stage" aria-labelledby="tree-title">
-<img class="hangar" src="assets/winter-hangar.webp" alt="" fetchpriority="high"><canvas aria-hidden="true"></canvas>
+<picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/post-room-mobile.webp"><img class="hangar" src="assets/post-room.webp" alt="" fetchpriority="high"></picture><canvas aria-hidden="true"></canvas>
 <div class="letters" role="group" aria-label="枝头的匿名来信"></div>
-<footer><p class="dateline">12 / 25 · 罗德岛甲板</p><h1 id="tree-title">圣夜来信</h1><p>博士，摘一封枝头的信吧。</p></footer>
+<footer><p class="dateline">12 / 24　·　平安夜</p><h1 id="tree-title">圣夜来信</h1><p>博士，树上的信都是写给你的。<br>挑一封拆开吧。</p></footer>
+<button id="desk-letter" hidden><span class="desk-stamp" aria-hidden="true">冬郵</span><span id="desk-name"></span><small>重读来信 ↗</small></button>
 </section>
 </main>
 <dialog id="letter" aria-labelledby="sender">
