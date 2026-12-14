@@ -6,6 +6,7 @@ const search = $('search'),
   results = $('results');
 const tabs = Array.from(document.querySelectorAll('.tabs button'));
 const byId = new Map(wishes.map((record) => [record.id, record]));
+const rosterIndex = new Map(wishes.map((record, index) => [record.id, index]));
 const read = new Set();
 const storageKey = 'rhodes-paper-cranes';
 let active = null,
@@ -25,7 +26,7 @@ function updateCount() {
   $('counter').textContent = read.size + ' / ' + wishes.length;
   if (read.size === wishes.length) {
     $('random').firstElementChild.textContent = '重读一封';
-    document.querySelector('.verse p:last-child').textContent = '最后一只纸鹤，也到家了。';
+    $('dedication').textContent = '最后一只纸鹤，也到家了。';
   }
   $('history').setAttribute('aria-label', '已读 ' + read.size + ' 封，查看纸鹤');
 }
@@ -59,6 +60,7 @@ function show(record, button = null) {
   active = record;
   if (library.open) library.close();
   $('sender').textContent = record.name;
+  $('alias').textContent = record.name.toLowerCase() === record.alias.toLowerCase() ? '' : record.alias;
   $('message').textContent = record.wish;
   $('source').href = 'https://prts.wiki/w/' + encodeURIComponent(record.name);
   $('finish-reading').textContent = origin ? '回到来信簿' : read.has(record.id) ? '回到树下' : '折成纸鹤';
@@ -154,7 +156,16 @@ function filter() {
     if (!(record.name + ' ' + record.alias).toLowerCase().includes(query)) continue;
     const button = document.createElement('button');
     button.id = record.id;
-    button.textContent = record.name;
+    button.setAttribute('aria-label', record.name);
+    const icon = document.createElement('i');
+    const index = rosterIndex.get(record.id);
+    icon.style.backgroundPosition = (index % 21) * 5 + '% ' + Math.floor(index / 21) * 5 + '%';
+    const names = document.createElement('span');
+    names.textContent = record.name;
+    const alias = document.createElement('small');
+    alias.textContent = record.alias;
+    if (record.name.toLowerCase() !== record.alias.toLowerCase()) names.append(alias);
+    button.append(icon, names);
     button.classList.toggle('read', read.has(record.id));
     button.onclick = () => show(record, button);
     fragment.append(button);
@@ -162,11 +173,13 @@ function filter() {
   $('count').textContent = fragment.childElementCount + ' 封';
   results.replaceChildren(fragment);
   if (!results.childElementCount) {
-    results.textContent = query
+    const empty = document.createElement('p');
+    empty.textContent = query
       ? '没有找到这位干员'
       : filterIndex === 2
         ? '读完的信会化作纸鹤，在这里等你。'
         : '已经读完所有来信。';
+    results.append(empty);
   }
   results.scrollTop = 0;
 }
@@ -182,7 +195,7 @@ function browse(index) {
   search.value = '';
   changeTab(index);
   library.showModal();
-  if (index === 0) search.focus();
+  if (index === 0 && matchMedia('(pointer:fine)').matches) search.focus();
 }
 $('find').onclick = () => browse(0);
 $('history').onclick = () => browse(2);

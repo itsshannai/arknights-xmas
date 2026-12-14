@@ -14,7 +14,7 @@ function createPaperTree(records, read, open, accent) {
   const clamp = (v) => max(0, min(v, 1));
   const ease = (v) => v * v * (3 - 2 * v);
   const noise = (n) => Math.abs(Math.sin(n * 147.17 + 51.9) * 653.72) % 1;
-  let w, h, cx, top, span, radius, ratio;
+  let w, h, cx, axis, tip, foot, top, span, radius, ratio;
   let turn = 0,
     velocity = 0,
     clock = 0,
@@ -31,16 +31,15 @@ function createPaperTree(records, read, open, accent) {
   const pieces = [];
   const order = [];
   const textures = [];
+  const fullSize = [];
   const dust = Array.from({ length: 580 }, (_, i) => [noise(i), noise(i + 111), noise(i + 333)]);
-  const sheet = new Image(),
-    crane = new Image();
-  sheet.src = 'assets/theatre/mail.webp';
+  const crane = new Image();
   crane.src = 'assets/theatre/crane.webp';
 
   // Integrate the radius along the spiral. Equal lengths of paper occupy
   // progressively shorter angles as the circumference grows.
   const turns = 5.7;
-  // Ease the final revolution onto a level rim above the music box.
+  // Ease the final revolution into the deck’s projected landing ring.
   const rim = (v) => 0.095 + 0.88 * Math.min(1, v * 1.15);
   const pitch = (v) => 0.041 + 0.86 * Math.min(1, v * 1.17);
   const angleAt = (v) => v * tau * turns - 1.08;
@@ -87,45 +86,125 @@ function createPaperTree(records, read, open, accent) {
   particle.width = particle.height = 64;
   const brush = particle.getContext('2d');
   const halo = brush.createRadialGradient(32, 32, 0, 32, 32, 32);
-  halo.addColorStop(0, '#fffad8');
-  halo.addColorStop(0.09, '#ffd36a');
-  halo.addColorStop(0.32, '#ff9a2c55');
-  halo.addColorStop(1, '#ff7c1700');
+  halo.addColorStop(0, '#ffffff');
+  halo.addColorStop(0.09, '#b1f6ff');
+  halo.addColorStop(0.32, '#58cbff65');
+  halo.addColorStop(1, '#149cff00');
   brush.fillStyle = halo;
   brush.fillRect(0, 0, 64, 64);
 
-  // Shade the four paper stocks once. Occluded folds have a cooler, darker tone.
-  function prepareTextures() {
-    for (let kind = 0; kind < 4; kind++) {
-      const shades = [];
-      for (let i = 0; i <= 8; i++) {
-        const tile = document.createElement('canvas');
-        tile.width = i === 8 ? 480 : 156;
-        tile.height = tile.width * 0.55;
-        const c = tile.getContext('2d');
-        const scale = sheet.width / 1576;
-        c.drawImage(
-          sheet,
-          (kind % 2 ? 805 : 14) * scale,
-          (kind < 2 ? 59 : 531) * scale,
-          753 * scale,
-          413 * scale,
-          0,
-          0,
-          tile.width,
-          tile.height,
-        );
-        c.globalCompositeOperation = 'source-atop';
-        c.fillStyle = 'rgba(1,21,22,' + (0.9 - i * 0.1125) + ')';
-        c.fillRect(0, 0, tile.width, tile.height);
-        shades.push(tile);
-      }
-      textures.push(shades);
+  // Draw folded internal post in normalized print coordinates. Downsample
+  // and shade the paper stocks once so the same artwork can fill the screen.
+  function envelope(kind) {
+    const stock = [
+      ['#f8fdff', '#b0c2d0', '#203142', '#d53732'],
+      ['#c3e4f1', '#7fa2b9', '#1a3d57', '#1285bd'],
+      ['#395b78', '#0e263c', '#ddefff', '#21bcf5'],
+      ['#df473d', '#881529', '#fff4ef', '#ffe5c2'],
+    ];
+    const [paper, crease, ink, tape] = stock[kind];
+    const tile = document.createElement('canvas');
+    tile.width = 640;
+    tile.height = 352;
+    const c = tile.getContext('2d');
+    function shape(color, points) {
+      c.fillStyle = color;
+      c.beginPath();
+      for (const [x, y] of points) c.lineTo(x, y);
+      c.closePath();
+      c.fill();
     }
-    refresh();
+    c.fillStyle = crease;
+    c.fillRect(0, 0, 640, 352);
+    shape(paper, [
+      [0, 352],
+      [316, 95],
+      [640, 352],
+    ]);
+    const fold = c.createLinearGradient(0, 0, 0, 195);
+    fold.addColorStop(0, paper);
+    fold.addColorStop(1, crease);
+    shape('#061b314f', [
+      [0, 0],
+      [640, 0],
+      [640, 42],
+      [320, 237],
+      [0, 42],
+    ]);
+    shape(fold, [
+      [0, 0],
+      [640, 0],
+      [640, 34],
+      [320, 219],
+      [0, 34],
+    ]);
+    shape(paper, [
+      [0, 24],
+      [320, 205],
+      [640, 24],
+      [640, 33],
+      [320, 217],
+      [0, 33],
+    ]);
+    c.fillStyle = tape;
+    c.fillRect(295, 147, 50, 112);
+    c.fillStyle = ink;
+    c.fillRect(28, 311, 202, 3);
+    for (let i = 0; i < 11; i++) c.fillRect(28 + 9 * i, 284, 2 + (i % 4), 21);
+    for (let i = 0; i < 7; i++)
+      shape(tape, [
+        [474 + i * 20, 317],
+        [483 + i * 20, 300],
+        [493 + i * 20, 300],
+        [484 + i * 20, 317],
+      ]);
+    c.fillStyle = ink;
+    c.font = 'bold 14px sans-serif';
+    c.fillText('RHODES ISLAND', 28, 42);
+    c.fillText('12 / 24', 559, 42);
+    shape(ink, [
+      [320, 48],
+      [362, 122],
+      [333, 122],
+      [330, 101],
+      [334, 98],
+      [334, 84],
+      [327, 84],
+      [327, 89],
+      [323, 89],
+      [323, 84],
+      [317, 84],
+      [317, 89],
+      [313, 89],
+      [313, 84],
+      [306, 84],
+      [306, 98],
+      [310, 101],
+      [307, 122],
+      [278, 122],
+    ]);
+    c.strokeStyle = '#d7f7ff80';
+    c.lineWidth = 3;
+    c.strokeRect(1, 1, 638, 350);
+    return tile;
   }
-  if (sheet.complete && sheet.naturalWidth) prepareTextures();
-  else sheet.onload = prepareTextures;
+  for (let kind = 0; kind < 4; kind++) {
+    const image = envelope(kind);
+    fullSize.push(image);
+    const shades = [];
+    for (let i = 0; i <= 8; i++) {
+      const tile = document.createElement('canvas');
+      tile.width = 96;
+      tile.height = 53;
+      const c = tile.getContext('2d');
+      c.imageSmoothingQuality = 'high';
+      c.drawImage(image, 0, 0, tile.width, tile.height);
+      c.fillStyle = 'rgba(4,20,41,' + (0.79 - i * 0.096) + ')';
+      c.fillRect(0, 0, tile.width, tile.height);
+      shades.push(tile);
+    }
+    textures.push(shades);
+  }
   crane.onload = refresh;
 
   function size() {
@@ -134,10 +213,13 @@ function createPaperTree(records, read, open, accent) {
     ratio = min(devicePixelRatio, 2, Math.sqrt(3500000 / (w * h)));
     canvas.width = Math.round(w * ratio);
     canvas.height = Math.round(h * ratio);
-    cx = w / 2;
-    top = h * (portrait.matches ? 0.248 : 0.183);
-    span = h * (portrait.matches ? 0.395 : 0.535);
-    radius = portrait.matches ? min(span * 0.66, w * 0.353) : min(span * 0.63, w * 0.196);
+    const style = getComputedStyle(stage);
+    axis = (w * parseFloat(style.getPropertyValue('--axis'))) / 100;
+    tip = (h * parseFloat(style.getPropertyValue('--tip'))) / 100;
+    foot = (h * parseFloat(style.getPropertyValue('--foot'))) / 100;
+    top = tip + star.offsetWidth * 0.47;
+    span = (foot - top) * 0.89;
+    radius = min(span * 0.59, (w - axis) * 0.855);
     refresh();
   }
   function glow(x, y, r, alpha = 1) {
@@ -146,7 +228,7 @@ function createPaperTree(records, read, open, accent) {
   }
   function glint(x, y, r, alpha) {
     glow(x, y, r * 2.3, alpha);
-    context.fillStyle = '#fff4cb';
+    context.fillStyle = '#e3fbff';
     context.beginPath();
     context.moveTo(x, y - r);
     context.lineTo(x + r * 0.115, y - r * 0.11);
@@ -158,27 +240,49 @@ function createPaperTree(records, read, open, accent) {
     context.lineTo(x - r * 0.11, y - r * 0.11);
     context.fill();
   }
-  function sparkle() {
-    context.globalCompositeOperation = 'lighter';
-    const tip = h * (portrait.matches ? 0.205 : 0.12);
-    glow(cx, tip, span * 0.35, 0.49 + 0.11 * sin(clock * 2.3));
-    context.save();
-    context.translate(cx, h * (portrait.matches ? 0.697 : 0.806));
-    context.scale(1, 0.1);
-    glow(0, 0, radius * 1.4, 0.8);
-    context.restore();
-    for (let i = 0; i < 8; i++) {
-      const t = (clock * 0.16 + i / 8) % 1;
-      const y = mix(h * (portrait.matches ? 0.697 : 0.806), tip, t);
-      glow(cx + radius * 0.027 * sin(i), y, radius * 0.34, 0.24);
-    }
+  function snowfall() {
+    context.fillStyle = '#def1ff';
     for (let i = 0; i < dust.length; i++) {
       const [u, v, s] = dust[i];
-      const x = (w * u + sin(clock * 0.36 + v * 44) * s * 28 + w) % w;
-      const y = (v * h + clock * (3 + s * 13)) % h;
-      const alpha = (0.5 + 0.5 * sin(clock * (1 + s) + 151 * u)) * (1 - 0.7 * abs(2 * u - 1));
-      if (i % 19 === 0) glint(x, y, 1 + s * 4, alpha * 0.8);
-      else glow(x, y, 0.8 + s * s * 4, alpha);
+      const drift = clock * (6 + s * 21) + sin(v * 32 + clock * 0.65) * 7;
+      const x = (((w * u - drift) % w) + w) % w;
+      const y = (h * v + clock * (10 + s * 39)) % h;
+      context.globalAlpha = 0.07 + 0.56 * s * s;
+      if (i % 27 === 0) glow(x, y, 1.7 + s * 6, 0.22 * s);
+      else {
+        context.beginPath();
+        context.ellipse(x, y, 0.4 + s * s * 0.9, 0.56 + s * s * 1.85, 0.67, 0, tau);
+        context.fill();
+      }
+    }
+    context.globalAlpha = 1;
+  }
+  function projector(opacity) {
+    context.globalCompositeOperation = 'lighter';
+    glow(
+      cx,
+      tip - (portrait.matches ? spread * h * 0.135 : 0),
+      span * 0.33,
+      0.42 + 0.12 * sin(clock * 2.3),
+    );
+    context.save();
+    context.translate(cx, foot);
+    context.scale(1, 0.081);
+    glow(0, 0, radius * 1.5, 0.9 * opacity);
+    for (let i = 0; i < 2; i++) {
+      const r = radius * (0.87 + i * 0.15);
+      context.lineWidth = 2;
+      context.strokeStyle = '#6ee6ff';
+      context.globalAlpha = opacity * (0.29 + i * 0.1);
+      context.setLineDash(i === 1 ? [3, 11] : []);
+      context.beginPath();
+      context.arc(0, 0, r, clock * 0.3 + i, clock * 0.3 + i + tau * 0.84);
+      context.stroke();
+    }
+    context.restore();
+    for (let i = 0; i < 8; i++) {
+      const p = (clock * 0.12 + i / 8) % 1;
+      glow(cx + radius * 0.032 * sin(i), mix(foot, tip, p), radius * 0.55, 0.24 * opacity);
     }
     context.globalAlpha = 1;
     context.globalCompositeOperation = 'source-over';
@@ -243,15 +347,22 @@ function createPaperTree(records, read, open, accent) {
     const release = burst * (0.55 + seed * 0.83);
     item.x = cx + radius * x * perspective + release * (x < 0 ? -1 : 1) * w * (0.35 + level * 0.21);
     item.y = top + y * span - lift * scale * 0.25 + release * h * (sin(index) * 0.31 - 0.15);
+    if (portrait.matches) item.y -= spread * (1 - y) * h * 0.135;
     item.z = depth + lift * 3;
     item.angle = tilt * (1 - lift * 0.8) + release * 5 * sin(index);
     item.width = scale * mix(face, 1, lift);
     item.height = scale * 0.55 * (0.48 + 0.52 * mix(face, 1, lift));
-    item.shade = Math.round(8 * clamp(light + lift + (outer ? 0.1 : 0)));
+    const recess = (outer || folded ? 0 : 0.12 + 0.1 * (1 - front)) * (1 - spread);
+    item.shade = Math.round(8 * clamp(light + lift + (outer ? 0.1 : 0) - recess));
     item.opacity = mix(0.28 + 0.72 * clamp((front + 0.83) * 1.9), 1, Math.max(spread, lift));
   }
   function paintPaper(item, x, y, width, height, angle, shade, isBird) {
-    const image = isBird && crane.naturalWidth ? crane : textures[item.kind][shade];
+    const image =
+      isBird && crane.naturalWidth
+        ? crane
+        : width > 120 && shade === 8
+          ? fullSize[item.kind]
+          : textures[item.kind][shade];
     context.save();
     context.translate(x, y);
     context.rotate(angle);
@@ -259,14 +370,13 @@ function createPaperTree(records, read, open, accent) {
       height = width * 0.67;
       context.globalAlpha *= 0.58 + 0.052 * shade;
     } else {
-      context.fillStyle = 'rgba(0,5,5,.35)';
+      context.fillStyle = 'rgba(2,14,28,.46)';
       context.fillRect(-width * 0.49, -height * 0.46, width, height * 0.985);
     }
     context.drawImage(image, -width / 2, -height / 2, width, height);
     context.restore();
   }
   function drawPapers(dt, burst) {
-    if (!textures.length) return;
     for (const item of pieces) position(item, dt, burst);
     order.sort((a, b) => a.z - b.z);
     for (const item of order) {
@@ -310,13 +420,13 @@ function createPaperTree(records, read, open, accent) {
       if (connected) context.lineTo(x, y);
       else context.moveTo(x, y);
       connected = true;
-      const pulse = 0.55 + 0.38 * sin(i * 0.086 - clock * 2.4);
-      glow(x, y, i % 8 === 0 ? span * 0.036 : span * 0.008, opacity * pulse);
+      const pulse = 0.46 + 0.31 * sin(i * 0.086 - clock * 2.4);
+      glow(x, y, i % 8 === 0 ? span * 0.028 : span * 0.006, opacity * pulse);
       const offset = sin(2.7 * i + clock) * span * 0.026;
       glow(x + offset, y + sin(i + clock * 0.7) * span * 0.038, span * 0.008, pulse * 0.68 * opacity);
     }
     context.globalAlpha = 0.78 * opacity;
-    context.strokeStyle = '#ffbf68';
+    context.strokeStyle = '#a2ecff';
     context.lineWidth = 1.05;
     context.stroke();
     for (let i = 0; i < 32; i++) {
@@ -339,7 +449,7 @@ function createPaperTree(records, read, open, accent) {
       const [a, b, s] = dust[i];
       const t = (a + clock * 0.031) % 1;
       const angle = turn + tau * (t * 2.14 + b * 0.076) + clock * 0.31;
-      const r = radius * (0.115 + 1.22 * t);
+      const r = radius * (0.115 + 1.16 * t);
       const x = cx + sin(angle) * r;
       const y = top + span * (t + cos(angle) * 0.1 + (s - 0.5) * 0.093);
       const alpha = opacity * sin(t * Math.PI) * (0.61 + 0.38 * sin(clock * 2 + 13 * i));
@@ -354,7 +464,7 @@ function createPaperTree(records, read, open, accent) {
     assembling = false;
     hover = null;
     accent('open');
-    if (still.matches || !textures.length) {
+    if (still.matches) {
       open(item.record);
       return;
     }
@@ -373,7 +483,7 @@ function createPaperTree(records, read, open, accent) {
   function unseal(item, x, y, width, angle, progress) {
     const height = width * 0.55;
     const fold = height * 0.62;
-    const image = textures[item.kind][8];
+    const image = fullSize[item.kind];
     context.save();
     context.translate(x, y + height * progress * 0.24);
     context.rotate(angle);
@@ -386,14 +496,14 @@ function createPaperTree(records, read, open, accent) {
       context.closePath();
       context.clip();
     }
-    context.fillStyle = '#5f3824';
+    context.fillStyle = '#102030';
     context.fillRect(0, 0, width, height);
     context.save();
     context.scale(1, cos(Math.PI * progress));
     flap();
     context.drawImage(image, 0, 0, width, height);
     context.restore();
-    context.fillStyle = '#f7e6bf';
+    context.fillStyle = '#e8f4fc';
     context.fillRect(
       width * 0.04,
       -height * 0.64 * progress,
@@ -419,7 +529,8 @@ function createPaperTree(records, read, open, accent) {
     const base = min(w * 0.67, h * 0.48);
     const fly = returning ? 1 - v : v;
     const x =
-      mix(returning ? item.x : flight.x, cx, fly) + sin(v * Math.PI) * w * (returning ? 0.14 : -0.04);
+      mix(returning ? item.x : flight.x, w * 0.5, fly) +
+      sin(v * Math.PI) * w * (returning ? 0.14 : -0.04);
     const y =
       mix(returning ? item.y : flight.y, h * 0.48, fly) - sin(v * Math.PI) * h * (returning ? 0.27 : 0.1);
     const width = mix(returning ? item.width : flight.width, base * (bird ? 0.78 : 1), fly);
@@ -467,7 +578,9 @@ function createPaperTree(records, read, open, accent) {
     context.clearRect(0, 0, w, h);
     const progress = flight ? clamp((now - flight.start) / (flight.returning ? 1130 : 1060)) : 0;
     const burst = flight ? ease(flight.returning ? 1 - progress : progress) : 0;
-    sparkle();
+    cx = mix(axis, w * 0.5, spread);
+    snowfall();
+    projector(1 - burst);
     const strand = (1 - spread) * (1 - burst) * (assembling ? ease(clamp(clock / 1.3)) : 1);
     lights(false, strand);
     drawPapers(seconds, burst);
@@ -597,11 +710,11 @@ function createPaperTree(records, read, open, accent) {
     assembling = false;
     expanded = !expanded;
     stage.classList.toggle('flying', expanded);
-    wander.textContent = expanded ? '聚成树' : '放飞来信';
+    wander.querySelector('span').textContent = expanded ? '收拢来信' : '放飞来信';
     star.title = expanded ? '聚成圣诞树' : '放飞全部来信';
     star.setAttribute('aria-label', star.title);
     star.setAttribute('aria-pressed', String(expanded));
-    hint.textContent = expanded ? '再点金星，信会回到树上' : '左右拖动旋转 · 轻点拆阅';
+    hint.textContent = expanded ? '点选来信 · 点击星芒收拢' : '拖动旋转 · 点选信封';
     accent('turn');
     refresh();
   };
@@ -625,7 +738,7 @@ function createPaperTree(records, read, open, accent) {
     },
     resume(record) {
       suspended = false;
-      if (record && !still.matches && textures.length) {
+      if (record && !still.matches) {
         const item = pieces.find((piece) => piece.record === record);
         turn = expanded
           ? -((item.index / pieces.length) * 4.35 * tau + clock * 0.13) / 1.37
