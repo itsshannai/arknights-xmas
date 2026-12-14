@@ -1,105 +1,641 @@
-function createSky(openLetter) {
-  const canvas=document.querySelector('canvas');
-  const ctx=canvas.getContext('2d');
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const tall=matchMedia('(max-aspect-ratio:1/1)');
-  const anchors=[
-    [[.683,.064],[.603,.19],[.785,.23],[.49,.454],[.705,.335],[.866,.525],[.638,.525]],
-    [[.5,.32],[.35,.398],[.70,.433],[.155,.564],[.55,.49],[.802,.604],[.411,.611]]
-  ];
-  const particles=Array.from({length:441},()=>({x:Math.random(),y:Math.random(),z:Math.random()}));
-  let width,height,frame,time=0,last=0,flight=null,focus=null;
-  const stars=anchors[0].map((_,index)=>{
-    const button=document.createElement('button');
-    button.className='star';
-    button.setAttribute('aria-label','摘取第'+(index+1)+'颗星，阅读来信');
-    button.style.setProperty('--delay',-index*.62+'s');
-    button.onpointerenter=button.onfocus=()=>focus=index;
-    button.onpointerleave=button.onblur=()=>focus=null;
-    button.onclick=()=>pick(index);
-    document.querySelector('#stars').append(button);
-    return button;
-  });
-  function pick(index){
-    if(flight||document.querySelector('dialog[open]'))return;
-    const button=stars[index];
-    button.classList.add('active');
-    flight={index,start:performance.now()};
-    if(reduced.matches)land();
+// Every position on the sculpture belongs to a single letter, including those on the reverse.
+function createPaperTree(records, read, open, accent) {
+  const stage = document.querySelector('main');
+  const canvas = stage.querySelector('canvas');
+  const context = canvas.getContext('2d');
+  const portrait = matchMedia('(max-aspect-ratio:1/1)');
+  const still = matchMedia('(prefers-reduced-motion:reduce)');
+  const star = document.getElementById('star');
+  const wander = document.getElementById('wander');
+  const hint = document.getElementById('hint');
+  const tau = Math.PI * 2;
+  const { sin, cos, abs, min, max } = Math;
+  const mix = (a, b, v) => a + (b - a) * v;
+  const clamp = (v) => max(0, min(v, 1));
+  const ease = (v) => v * v * (3 - 2 * v);
+  const noise = (n) => Math.abs(Math.sin(n * 147.17 + 51.9) * 653.72) % 1;
+  let w, h, cx, top, span, radius, ratio;
+  let turn = 0,
+    velocity = 0,
+    clock = 0,
+    last = 0,
+    frame;
+  let hover = null,
+    drag = null,
+    flight = null,
+    spread = 0,
+    expanded = false;
+  let suspended = false,
+    assembling = true;
+  let tapped = null;
+  const pieces = [];
+  const order = [];
+  const textures = [];
+  const dust = Array.from({ length: 580 }, (_, i) => [noise(i), noise(i + 111), noise(i + 333)]);
+  const sheet = new Image(),
+    crane = new Image();
+  sheet.src = 'assets/theatre/mail.webp';
+  crane.src = 'assets/theatre/crane.webp';
+
+  // Integrate the radius along the spiral. Equal lengths of paper occupy
+  // progressively shorter angles as the circumference grows.
+  const turns = 5.7;
+  // Ease the final revolution onto a level rim above the music box.
+  const rim = (v) => 0.095 + 0.88 * Math.min(1, v * 1.15);
+  const pitch = (v) => 0.041 + 0.86 * Math.min(1, v * 1.17);
+  const angleAt = (v) => v * tau * turns - 1.08;
+  function makeCourse(count, course) {
+    for (let i = 0; i < count; i++) {
+      const u = (i + 0.5) / count;
+      const v = (Math.sqrt(0.095 ** 2 + u * (0.975 ** 2 - 0.095 ** 2)) - 0.095) / 0.88;
+      const index = pieces.length;
+      const seed = noise(index);
+      const surface = course === 3;
+      const outer = course === 4;
+      let kind = 2;
+      if (course === 0) kind = i % 5 === 0 ? 1 : 2;
+      if (course === 1) kind = i % 4 === 0 ? 3 : 2;
+      if (course === 2) kind = i % 6 === 0 ? 1 : 2;
+      if (surface) kind = i % 11 === 2 ? 3 : i % 4 === 0 ? 1 : 0;
+      if (outer) kind = i % 3 === 0 ? 3 : 0;
+      const item = {
+        record: records[index],
+        index,
+        course,
+        seed,
+        kind,
+        outer,
+        azimuth: angleAt(v),
+        level: pitch(v),
+        distance: rim(v),
+        lift: 0,
+        x: 0,
+        y: 0,
+        z: 0,
+        width: 0,
+        height: 0,
+        angle: 0,
+      };
+      pieces.push(item);
+      order.push(item);
+    }
   }
-  function land(){
-    const index=flight.index;
-    stars[index].classList.remove('active');
-    flight=null;
-    openLetter(index);
-  }
-  function glow(x,y,r,color){
-    const gradient=ctx.createRadialGradient(x,y,0,x,y,r);
-    gradient.addColorStop(0,color);
-    gradient.addColorStop(1,'transparent');
-    ctx.fillStyle=gradient;
-    ctx.fillRect(x-r,y-r,2*r,2*r);
-  }
-  function draw(now){
-    time+=last?Math.min(50,now-last)/1000:0;
-    last=now;
-    ctx.clearRect(0,0,width,height);
-    ctx.globalCompositeOperation='lighter';
-    const points=anchors[Number(tall.matches)];
-    const [cx,cy]=points[0];
-    const span=tall.matches?.34:.56;
-    for(const [i,dot] of particles.entries()){
-      const depth=dot.z;
-      if(i<320){
-        const v=(dot.y+time*.019)%1;
-        const phase=v*22+time*.34+dot.x*.49;
-        const x=width*(cx+Math.sin(phase)*v*(tall.matches?.61:.35));
-        const y=height*(cy+span*v+Math.cos(phase)*v*.034+depth*.012);
-        ctx.fillStyle='rgba(255,212,132,'+(.46+.39*Math.sin(i+time*2))+')';
-        ctx.fillRect(x,y,1+depth,1+depth);
-      }else{
-        const x=(dot.x*width+time*(5+depth*14)+12*Math.sin(time*.65+i)+width)%width;
-        const y=(dot.y*height+time*(7+depth*24))%height;
-        ctx.fillStyle='rgba(223,244,255,'+(.18+.42*depth)+')';
-        ctx.beginPath();ctx.arc(x,y,.4+depth**4*1.65,0,Math.PI*2);ctx.fill();
+  const courses = [96, 100, 108, 119];
+  courses.forEach(makeCourse);
+  makeCourse(records.length - pieces.length, 4);
+  const particle = document.createElement('canvas');
+  particle.width = particle.height = 64;
+  const brush = particle.getContext('2d');
+  const halo = brush.createRadialGradient(32, 32, 0, 32, 32, 32);
+  halo.addColorStop(0, '#fffad8');
+  halo.addColorStop(0.09, '#ffd36a');
+  halo.addColorStop(0.32, '#ff9a2c55');
+  halo.addColorStop(1, '#ff7c1700');
+  brush.fillStyle = halo;
+  brush.fillRect(0, 0, 64, 64);
+
+  // Shade the four paper stocks once. Occluded folds have a cooler, darker tone.
+  function prepareTextures() {
+    for (let kind = 0; kind < 4; kind++) {
+      const shades = [];
+      for (let i = 0; i <= 8; i++) {
+        const tile = document.createElement('canvas');
+        tile.width = i === 8 ? 480 : 156;
+        tile.height = tile.width * 0.55;
+        const c = tile.getContext('2d');
+        const scale = sheet.width / 1576;
+        c.drawImage(
+          sheet,
+          (kind % 2 ? 805 : 14) * scale,
+          (kind < 2 ? 59 : 531) * scale,
+          753 * scale,
+          413 * scale,
+          0,
+          0,
+          tile.width,
+          tile.height,
+        );
+        c.globalCompositeOperation = 'source-atop';
+        c.fillStyle = 'rgba(1,21,22,' + (0.9 - i * 0.1125) + ')';
+        c.fillRect(0, 0, tile.width, tile.height);
+        shades.push(tile);
       }
+      textures.push(shades);
     }
-    if(focus!==null&&!flight){
-      const [x,y]=points[focus];
-      glow(x*width,y*height,65,'#ffe99499');
-    }
-    if(flight){
-      const p=Math.min(1,(now-flight.start)/790);
-      const [x,y]=points[flight.index];
-      for(let i=0;i<68;i++){
-        const u=Math.max(0,p-i*.005);
-        const px=width*(x+(.5-x)*u+.095*Math.sin(u*Math.PI));
-        const py=height*(y+(.53-y)*u-.14*Math.sin(Math.PI*u));
-        glow(px,py,i===0?35:5*(1-i/70),'#ffdfa5');
-      }
-      if(p>.65)glow(width*.5,height*.53,Math.max(width,height)*(p-.65)*2,'#fff4db');
-      if(p>=1)land();
-    }
-    if(!reduced.matches&&!document.hidden&&!document.querySelector('dialog[open]'))frame=requestAnimationFrame(draw);
-  }
-  function resize(){
-    width=canvas.clientWidth;height=canvas.clientHeight;
-    const ratio=Math.min(2,devicePixelRatio);
-    canvas.width=width*ratio;canvas.height=height*ratio;
-    ctx.setTransform(ratio,0,0,ratio,0,0);
-    anchors[Number(tall.matches)].forEach(([x,y],i)=>{
-      stars[i].style.left=x*100+'%';stars[i].style.top=y*100+'%';
-    });
     refresh();
   }
-  function refresh(){
-    cancelAnimationFrame(frame);
-    if(reduced.matches&&flight)land();
-    draw(performance.now());
+  if (sheet.complete && sheet.naturalWidth) prepareTextures();
+  else sheet.onload = prepareTextures;
+  crane.onload = refresh;
+
+  function size() {
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    ratio = min(devicePixelRatio, 2, Math.sqrt(3500000 / (w * h)));
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+    cx = w / 2;
+    top = h * (portrait.matches ? 0.248 : 0.183);
+    span = h * (portrait.matches ? 0.395 : 0.535);
+    radius = portrait.matches ? min(span * 0.66, w * 0.353) : min(span * 0.63, w * 0.196);
+    refresh();
   }
-  new ResizeObserver(resize).observe(canvas);
-  document.addEventListener('visibilitychange',refresh);
-  reduced.addEventListener('change',refresh);
-  resize();
-  return {pick,refresh,busy:()=>Boolean(flight)};
+  function glow(x, y, r, alpha = 1) {
+    context.globalAlpha = clamp(alpha);
+    context.drawImage(particle, x - r, y - r, r * 2, r * 2);
+  }
+  function glint(x, y, r, alpha) {
+    glow(x, y, r * 2.3, alpha);
+    context.fillStyle = '#fff4cb';
+    context.beginPath();
+    context.moveTo(x, y - r);
+    context.lineTo(x + r * 0.115, y - r * 0.11);
+    context.lineTo(x + r * 0.75, y);
+    context.lineTo(x + r * 0.1, y + r * 0.1);
+    context.lineTo(x, y + r);
+    context.lineTo(x - r * 0.1, y + r * 0.1);
+    context.lineTo(x - r * 0.75, y);
+    context.lineTo(x - r * 0.11, y - r * 0.11);
+    context.fill();
+  }
+  function sparkle() {
+    context.globalCompositeOperation = 'lighter';
+    const tip = h * (portrait.matches ? 0.205 : 0.12);
+    glow(cx, tip, span * 0.35, 0.49 + 0.11 * sin(clock * 2.3));
+    context.save();
+    context.translate(cx, h * (portrait.matches ? 0.697 : 0.806));
+    context.scale(1, 0.1);
+    glow(0, 0, radius * 1.4, 0.8);
+    context.restore();
+    for (let i = 0; i < 8; i++) {
+      const t = (clock * 0.16 + i / 8) % 1;
+      const y = mix(h * (portrait.matches ? 0.697 : 0.806), tip, t);
+      glow(cx + radius * 0.027 * sin(i), y, radius * 0.34, 0.24);
+    }
+    for (let i = 0; i < dust.length; i++) {
+      const [u, v, s] = dust[i];
+      const x = (w * u + sin(clock * 0.36 + v * 44) * s * 28 + w) % w;
+      const y = (v * h + clock * (3 + s * 13)) % h;
+      const alpha = (0.5 + 0.5 * sin(clock * (1 + s) + 151 * u)) * (1 - 0.7 * abs(2 * u - 1));
+      if (i % 19 === 0) glint(x, y, 1 + s * 4, alpha * 0.8);
+      else glow(x, y, 0.8 + s * s * 4, alpha);
+    }
+    context.globalAlpha = 1;
+    context.globalCompositeOperation = 'source-over';
+  }
+  function position(item, dt, burst) {
+    const { level, distance, seed, outer, index } = item;
+    // Settle the higher loops first. Input immediately takes over the rotation.
+    const arrive = assembling ? 1 - ease(clamp((clock - level * 0.31 - seed * 0.13) / 1.12)) : 0;
+    const angle = item.azimuth + turn - arrive * (0.62 + level * 0.9);
+    const side = sin(angle),
+      front = cos(angle);
+    const topEdge = item.course - 1.5;
+    const folded = read.has(item.record.id);
+    const ring = distance * (outer || folded ? 1.018 : 0.846 + 0.068 * topEdge) * (1 + arrive * 0.29);
+    const bob = sin(clock * 1.1 + index) * 0.003 + sin(3 * angle + clock * 0.5) * 0.007;
+    const z = front * ring;
+    let depth = z;
+    let x = side * ring;
+    let y = level + topEdge * 0.029 + bob + z * 0.081 + arrive * 0.075 * sin(index);
+    const leaf = 0.68 + 0.32 * level + seed * 0.09;
+    let width = (outer ? 0.3 : 0.207) * leaf;
+    let tilt =
+      arrive * 0.45 * cos(index) +
+      Math.atan2(0.047 * front - 0.15 * side * ring, ring * 0.8 + 0.03) +
+      0.06 * sin(index * 83 + clock * 0.6);
+    let face = 0.1 + 0.9 * abs(front);
+    let light =
+      0.23 + 0.56 * front + 0.12 * sin(index * 11) + 0.16 * sin(angle * 2 - level * 30) + 0.07 * topEdge;
+    if (outer || folded) {
+      y -= outer ? 0.048 : 0;
+      if (folded) width = 0.25 * leaf;
+      tilt = -0.24 * sin(angle * 2) + 0.19 * cos(index);
+      face = 0.05 + 0.95 * abs(front);
+      light += 0.26;
+    }
+
+    // In the second formation the same pieces orbit along a wide rising helix.
+    if (spread > 0) {
+      const path = index / pieces.length;
+      const a = path * 4.35 * tau + turn * 1.37 + clock * 0.13;
+      const orbit = cos(a);
+      const reach = 0.78 + 0.19 * sin(path * 7 + 0.83);
+      const room = portrait.matches ? w * 0.39 : min(w * 0.367, h * 0.68);
+      depth = mix(z, orbit * reach, spread);
+      x = mix(x, (sin(a) * room * reach) / radius, spread);
+      y = mix(y, 0.05 + path * 0.91 + 0.135 * orbit + 0.032 * sin(index * 12 + clock * 0.65), spread);
+      width = mix(width, (index % 6 === 0 ? 0.33 : 0.116) * (0.58 + 0.64 * clamp(orbit)), spread);
+      tilt = mix(tilt, -0.52 * sin(a) + 0.37 * sin(index * 0.28 + clock * 0.37), spread);
+      face = mix(face, 0.34 + 0.66 * abs(orbit), spread);
+      light = mix(light, 0.35 + 0.58 * orbit + 0.09 * sin(index), spread);
+      if (index % 6 === 0) depth += spread * 0.065;
+      if (folded) {
+        width = mix(width, 0.33 * (0.66 + 0.44 * clamp(orbit)), spread);
+        depth += spread * 0.15 * clamp(orbit);
+      }
+    }
+    item.lift = mix(item.lift, hover === item ? 1 : 0, still.matches ? 1 : 1 - Math.exp(-dt * 12));
+    const lift = item.lift;
+    const perspective = 1 / (1 - depth * 0.13);
+    const scale = radius * width * perspective * (1 + lift * 0.8);
+    if (folded) depth += clamp(front) * 0.14 * (1 - spread);
+    const release = burst * (0.55 + seed * 0.83);
+    item.x = cx + radius * x * perspective + release * (x < 0 ? -1 : 1) * w * (0.35 + level * 0.21);
+    item.y = top + y * span - lift * scale * 0.25 + release * h * (sin(index) * 0.31 - 0.15);
+    item.z = depth + lift * 3;
+    item.angle = tilt * (1 - lift * 0.8) + release * 5 * sin(index);
+    item.width = scale * mix(face, 1, lift);
+    item.height = scale * 0.55 * (0.48 + 0.52 * mix(face, 1, lift));
+    item.shade = Math.round(8 * clamp(light + lift + (outer ? 0.1 : 0)));
+    item.opacity = mix(0.28 + 0.72 * clamp((front + 0.83) * 1.9), 1, Math.max(spread, lift));
+  }
+  function paintPaper(item, x, y, width, height, angle, shade, isBird) {
+    const image = isBird && crane.naturalWidth ? crane : textures[item.kind][shade];
+    context.save();
+    context.translate(x, y);
+    context.rotate(angle);
+    if (isBird) {
+      height = width * 0.67;
+      context.globalAlpha *= 0.58 + 0.052 * shade;
+    } else {
+      context.fillStyle = 'rgba(0,5,5,.35)';
+      context.fillRect(-width * 0.49, -height * 0.46, width, height * 0.985);
+    }
+    context.drawImage(image, -width / 2, -height / 2, width, height);
+    context.restore();
+  }
+  function drawPapers(dt, burst) {
+    if (!textures.length) return;
+    for (const item of pieces) position(item, dt, burst);
+    order.sort((a, b) => a.z - b.z);
+    for (const item of order) {
+      if (item === flight?.item) continue;
+      context.globalAlpha = item.opacity * (1 - burst * 0.92);
+      if (item.lift > 0.05) {
+        glow(item.x, item.y, item.width * 1.05, item.lift * 0.87);
+        context.globalAlpha = 1;
+      }
+      paintPaper(
+        item,
+        item.x,
+        item.y,
+        item.width,
+        item.height,
+        item.angle,
+        item.shade,
+        read.has(item.record.id),
+      );
+    }
+    context.globalAlpha = 1;
+  }
+  // Draw successive visible arcs as one path, with traveling highlights.
+  function lights(front, opacity) {
+    if (opacity < 0.01) return;
+    context.globalCompositeOperation = 'lighter';
+    context.beginPath();
+    let connected = false;
+    const samples = 680;
+    for (let i = 0; i <= samples; i++) {
+      const v = i / samples;
+      const a = angleAt(v) + turn;
+      const reach = rim(v) * 1.025;
+      const z = cos(a) * reach;
+      if (z >= 0 !== front) {
+        connected = false;
+        continue;
+      }
+      const x = cx + (radius * sin(a) * reach) / (1 - 0.13 * z);
+      const y = top + span * (pitch(v) + 0.075 + 0.081 * z + 0.007 * sin(a * 3 + clock * 0.5));
+      if (connected) context.lineTo(x, y);
+      else context.moveTo(x, y);
+      connected = true;
+      const pulse = 0.55 + 0.38 * sin(i * 0.086 - clock * 2.4);
+      glow(x, y, i % 8 === 0 ? span * 0.036 : span * 0.008, opacity * pulse);
+      const offset = sin(2.7 * i + clock) * span * 0.026;
+      glow(x + offset, y + sin(i + clock * 0.7) * span * 0.038, span * 0.008, pulse * 0.68 * opacity);
+    }
+    context.globalAlpha = 0.78 * opacity;
+    context.strokeStyle = '#ffbf68';
+    context.lineWidth = 1.05;
+    context.stroke();
+    for (let i = 0; i < 32; i++) {
+      const v = ((i + clock * 0.42) % 32) / 32;
+      const a = angleAt(v) + turn;
+      const r = rim(v) * 1.025;
+      const z = cos(a) * r;
+      if (z >= 0 !== front) continue;
+      const x = cx + (radius * sin(a) * r) / (1 - 0.13 * z);
+      const y = top + span * (pitch(v) + 0.075 + 0.081 * z + 0.007 * sin(a * 3 + clock * 0.5));
+      glint(x, y, span * (0.017 + 0.012 * sin(i * 47 + clock * 2)), opacity);
+    }
+    context.globalAlpha = 1;
+    context.globalCompositeOperation = 'source-over';
+  }
+  function motes(opacity) {
+    if (opacity < 0.01) return;
+    context.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 390; i++) {
+      const [a, b, s] = dust[i];
+      const t = (a + clock * 0.031) % 1;
+      const angle = turn + tau * (t * 2.14 + b * 0.076) + clock * 0.31;
+      const r = radius * (0.115 + 1.22 * t);
+      const x = cx + sin(angle) * r;
+      const y = top + span * (t + cos(angle) * 0.1 + (s - 0.5) * 0.093);
+      const alpha = opacity * sin(t * Math.PI) * (0.61 + 0.38 * sin(clock * 2 + 13 * i));
+      if (i % 26 === 0) glint(x, y, 4 + 6 * s, alpha);
+      else glow(x, y, 1.5 + 4 * s, alpha * 0.83);
+    }
+    context.globalAlpha = 1;
+    context.globalCompositeOperation = 'source-over';
+  }
+  function send(item) {
+    if (suspended || (flight && !flight.returning)) return;
+    assembling = false;
+    hover = null;
+    accent('open');
+    if (still.matches || !textures.length) {
+      open(item.record);
+      return;
+    }
+    flight = {
+      item,
+      start: performance.now(),
+      returning: false,
+      x: item.x,
+      y: item.y,
+      angle: item.angle,
+      width: item.width,
+    };
+    stage.classList.add('choosing');
+    refresh();
+  }
+  function unseal(item, x, y, width, angle, progress) {
+    const height = width * 0.55;
+    const fold = height * 0.62;
+    const image = textures[item.kind][8];
+    context.save();
+    context.translate(x, y + height * progress * 0.24);
+    context.rotate(angle);
+    context.translate(-width / 2, -height / 2);
+    function flap() {
+      context.beginPath();
+      context.moveTo(0, 0);
+      context.lineTo(width, 0);
+      context.lineTo(width * 0.5, fold);
+      context.closePath();
+      context.clip();
+    }
+    context.fillStyle = '#5f3824';
+    context.fillRect(0, 0, width, height);
+    context.save();
+    context.scale(1, cos(Math.PI * progress));
+    flap();
+    context.drawImage(image, 0, 0, width, height);
+    context.restore();
+    context.fillStyle = '#f7e6bf';
+    context.fillRect(
+      width * 0.04,
+      -height * 0.64 * progress,
+      width * 0.92,
+      height * (0.64 * progress + 0.8),
+    );
+    context.save();
+    context.beginPath();
+    context.moveTo(0, 0);
+    context.lineTo(width * 0.5, fold);
+    context.lineTo(width, 0);
+    context.lineTo(width, height);
+    context.lineTo(0, height);
+    context.clip();
+    context.drawImage(image, 0, 0, width, height);
+    context.restore();
+    context.restore();
+  }
+  function animateLetter(p) {
+    const { item, returning } = flight;
+    const v = ease(returning ? p : min(1, p * 1.36));
+    const bird = returning || read.has(item.record.id);
+    const base = min(w * 0.67, h * 0.48);
+    const fly = returning ? 1 - v : v;
+    const x =
+      mix(returning ? item.x : flight.x, cx, fly) + sin(v * Math.PI) * w * (returning ? 0.14 : -0.04);
+    const y =
+      mix(returning ? item.y : flight.y, h * 0.48, fly) - sin(v * Math.PI) * h * (returning ? 0.27 : 0.1);
+    const width = mix(returning ? item.width : flight.width, base * (bird ? 0.78 : 1), fly);
+    const angle = mix(returning ? item.angle : flight.angle, 0, fly) + sin(v * Math.PI) * 0.34;
+    context.globalCompositeOperation = 'lighter';
+    glow(x, y, width * 1.14, 0.85);
+    for (let i = 0; i < 90; i++) {
+      const [u, a, r] = dust[i];
+      const orbit = width * (0.25 + u * 0.8) * sin(Math.PI * v);
+      glint(
+        x + orbit * cos(a * tau + v * 3),
+        y + orbit * sin(a * tau + v * 3),
+        2 + 5 * r,
+        sin(Math.PI * v) * r,
+      );
+    }
+    context.globalCompositeOperation = 'source-over';
+    context.globalAlpha = 1;
+    if (!bird && p > 0.62) {
+      unseal(item, x, y, width, angle, ease((p - 0.62) / 0.38));
+    } else {
+      paintPaper(item, x, y, width, width * 0.55, angle, 8, bird);
+    }
+    if (!returning && p > 0.79) {
+      context.globalCompositeOperation = 'lighter';
+      glow(x, y, width * 4 * (p - 0.79), clamp((p - 0.79) * 6));
+      context.globalCompositeOperation = 'source-over';
+      context.globalAlpha = 1;
+    }
+  }
+  function draw(now) {
+    if (suspended || document.hidden) return;
+    const seconds = last ? min(0.05, (now - last) / 1000) : 0;
+    last = now;
+    if (!still.matches) clock += seconds;
+    if (still.matches || clock >= 1.56) assembling = false;
+    if (!drag && !hover && !flight && !still.matches) {
+      turn += seconds * (velocity + 0.065);
+      velocity *= Math.exp(-seconds * 3.6);
+    }
+    const target = expanded ? 1 : 0;
+    spread = still.matches ? target : mix(spread, target, 1 - Math.exp(-seconds * 4.7));
+    if (abs(spread - target) < 0.001) spread = target;
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.clearRect(0, 0, w, h);
+    const progress = flight ? clamp((now - flight.start) / (flight.returning ? 1130 : 1060)) : 0;
+    const burst = flight ? ease(flight.returning ? 1 - progress : progress) : 0;
+    sparkle();
+    const strand = (1 - spread) * (1 - burst) * (assembling ? ease(clamp(clock / 1.3)) : 1);
+    lights(false, strand);
+    drawPapers(seconds, burst);
+    lights(true, strand);
+    motes(1 - burst);
+    if (flight) {
+      animateLetter(progress);
+      if (progress >= 1 || still.matches) {
+        const { item, returning } = flight;
+        flight = null;
+        stage.classList.remove('choosing');
+        if (!returning) open(item.record);
+        else if (still.matches) refresh();
+      }
+    }
+    if (!suspended && !still.matches) frame = requestAnimationFrame(draw);
+  }
+  function refresh() {
+    cancelAnimationFrame(frame);
+    if (w && !suspended && !document.hidden) frame = requestAnimationFrame(draw);
+  }
+  function hit(x, y) {
+    const bounds = canvas.getBoundingClientRect();
+    x -= bounds.left;
+    y -= bounds.top;
+    let nearest = null,
+      distance = portrait.matches ? 20 : 13;
+    for (let i = order.length - 1; i >= 0; i--) {
+      const item = order[i];
+      const dx = x - item.x,
+        dy = y - item.y;
+      const u = dx * cos(item.angle) + dy * sin(item.angle);
+      const v = dy * cos(item.angle) - dx * sin(item.angle);
+      const gap = Math.hypot(max(0, abs(u) - item.width * 0.5), max(0, abs(v) - item.height * 0.5));
+      if (gap === 0) return item;
+      if (gap < distance && item.z >= 0) {
+        nearest = item;
+        distance = gap;
+      }
+    }
+    return nearest;
+  }
+  canvas.onpointerdown = (e) => {
+    if (flight || drag || e.button !== 0) return;
+    assembling = false;
+    tapped = null;
+    canvas.setPointerCapture(e.pointerId);
+    drag = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      start: turn,
+      last: e.timeStamp,
+      moved: false,
+      item: hit(e.clientX, e.clientY),
+    };
+    velocity = 0;
+  };
+  canvas.onpointermove = (e) => {
+    if (flight) return;
+    if (!drag) {
+      if (e.pointerType === 'touch') return;
+      hover = hit(e.clientX, e.clientY);
+      canvas.style.cursor = hover ? 'pointer' : 'grab';
+    } else if (e.pointerId === drag.id) {
+      const dx = e.clientX - drag.x;
+      if (Math.hypot(dx, e.clientY - drag.y) > 6) drag.moved = true;
+      if (drag.moved) {
+        hover = null;
+        canvas.style.cursor = 'grabbing';
+        const next = drag.start + dx / radius;
+        velocity = max(-5, min(5, ((next - turn) * 1000) / max(8, e.timeStamp - drag.last)));
+        drag.last = e.timeStamp;
+        turn = next;
+      }
+    }
+    if (still.matches) refresh();
+  };
+  canvas.onpointerup = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const selected = drag;
+    drag = null;
+    canvas.style.cursor = 'grab';
+    if (e.timeStamp - selected.last > 90) velocity = 0;
+    tapped = selected.moved ? null : selected.item;
+  };
+  // Touch produces a compatibility click after pointerup. Wait for it before
+  // mounting the dialog so it cannot accidentally activate the zoom button.
+  canvas.onclick = (e) => {
+    if (tapped) send(tapped);
+    else if (e.detail === 0) surprise();
+    tapped = null;
+  };
+  canvas.onpointercancel = canvas.onlostpointercapture = () => {
+    if (drag) {
+      drag = null;
+      hover = null;
+    }
+  };
+  canvas.onpointerleave = () => {
+    hover = null;
+    if (still.matches) refresh();
+  };
+  function surprise() {
+    const unread = order.filter((item) => !read.has(item.record.id));
+    const pool = unread.length ? unread : order;
+    send(pool[Math.floor(Math.random() * pool.length)]);
+  }
+  canvas.onkeydown = (e) => {
+    if (flight) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      turn += e.key === 'ArrowLeft' ? -0.26 : 0.26;
+      hover = null;
+      refresh();
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      send(order.at(-1));
+    }
+  };
+  star.onclick = wander.onclick = () => {
+    if (flight && !flight.returning) return;
+    if (flight) {
+      flight = null;
+      stage.classList.remove('choosing');
+    }
+    hover = null;
+    assembling = false;
+    expanded = !expanded;
+    stage.classList.toggle('flying', expanded);
+    wander.textContent = expanded ? '聚成树' : '放飞来信';
+    star.title = expanded ? '聚成圣诞树' : '放飞全部来信';
+    star.setAttribute('aria-label', star.title);
+    star.setAttribute('aria-pressed', String(expanded));
+    hint.textContent = expanded ? '再点金星，信会回到树上' : '左右拖动旋转 · 轻点拆阅';
+    accent('turn');
+    refresh();
+  };
+  new ResizeObserver(size).observe(canvas);
+  document.addEventListener('visibilitychange', refresh);
+  still.addEventListener('change', refresh);
+  size();
+  return {
+    surprise,
+    busy: () => Boolean(flight),
+    pause() {
+      if (flight) {
+        flight = null;
+        stage.classList.remove('choosing');
+      }
+      assembling = false;
+      suspended = true;
+      hover = drag = null;
+      for (const item of pieces) item.lift = 0;
+      cancelAnimationFrame(frame);
+    },
+    resume(record) {
+      suspended = false;
+      if (record && !still.matches && textures.length) {
+        const item = pieces.find((piece) => piece.record === record);
+        turn = expanded
+          ? -((item.index / pieces.length) * 4.35 * tau + clock * 0.13) / 1.37
+          : -item.azimuth;
+        velocity = 0;
+        flight = { item, start: performance.now(), returning: true };
+        stage.classList.add('choosing');
+        accent('return');
+      }
+      refresh();
+    },
+  };
 }

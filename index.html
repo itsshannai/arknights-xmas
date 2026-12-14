@@ -1,39 +1,81 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#060e31">
-<title>星落圣夜 · 罗德岛圣诞来信</title>
-<link rel="stylesheet" href="styles.css?v=noel1">
-<script defer src="wishes.js?v=d6378cfaa2c9"></script>
-<script defer src="tree.js?v=noel1"></script>
-<script defer src="winter.js?v=noel1"></script>
-</head>
-<body>
-<main>
-  <picture><source media="(max-aspect-ratio:1/1)" srcset="assets/noel-tall.webp"><img src="assets/noel.webp" alt="雪谷里，罗德岛驶过冰河，极光在夜空织成圣诞树。" fetchpriority="high"></picture>
-  <canvas aria-hidden="true"></canvas>
-  <header><div class="brand"><i aria-hidden="true"></i>RHODES ISLAND</div>
-    <nav><button id="sound" aria-pressed="false" aria-label="播放八音盒"><b></b><b></b><b></b><b></b><b></b></button>
-    <button id="find"><i aria-hidden="true"></i>查找来信</button></nav>
-  </header>
-  <section><small>CHRISTMAS EVE</small><h1>星落圣夜</h1><p>博士，选一颗星，拆开一封来信。</p></section>
-  <div id="stars" role="group" aria-label="极光树上的来信"></div>
-  <footer><button id="last" hidden></button><button id="random">✧　接住一颗流星</button></footer>
-</main>
-<dialog id="letter" aria-labelledby="sender">
-  <button class="close" aria-label="关闭来信">×</button>
-  <div class="spread">
-    <div class="art"><img id="portrait" alt=""><button id="retry" hidden>重新加载立绘</button></div>
-    <article><small>致博士　 /　12.24</small><h2 id="sender"></h2><p id="message"></p>
-    <a id="source" target="_blank" rel="noopener">圣诞同人绘 · 干员档案 ↗</a>
-    <button id="finish-reading"></button></article>
-  </div>
-</dialog>
-<dialog id="library" aria-labelledby="list-title">
-  <button class="close" aria-label="关闭名录">×</button>
-  <h2 id="list-title">星光来信</h2><input id="search" type="search" placeholder="干员名或英文代号" aria-label="搜索干员">
-  <p id="count" role="status"></p><div id="results"></div>
-</dialog>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#041e1e" />
+    <title>圣夜来信 · 罗德岛的纸鹤圣诞树</title>
+    <link rel="preload" as="image" href="assets/theatre/mail.webp" />
+    <link rel="stylesheet" href="styles.css?v=theatre1" />
+    <script defer src="wishes.js?v=d6378cfaa2c9"></script>
+    <script defer src="tree.js?v=theatre1"></script>
+    <script defer src="winter.js?v=theatre1"></script>
+  </head>
+  <body>
+    <main>
+      <picture class="theatre">
+        <source media="(max-aspect-ratio: 1/1)" srcset="assets/theatre/mobile.webp" />
+        <img src="assets/theatre/stage.webp" alt="" fetchpriority="high" />
+      </picture>
+      <div class="masthead">
+        <h1 aria-label="圣夜来信"><i></i><i></i><i></i><i></i></h1>
+        <span lang="en">LETTERS ON CHRISTMAS EVE</span>
+      </div>
+      <div class="verse">
+        <p>博士，今夜有信。</p>
+        <p>每读一封，便有一只纸鹤归来。</p>
+      </div>
+      <canvas tabindex="0" role="button" aria-label="纸鹤圣诞树，左右键旋转，回车拆信"></canvas>
+      <header>
+        <div class="brand"><i aria-hidden="true"></i>RHODES ISLAND</div>
+        <nav>
+          <button id="sound" aria-pressed="false" aria-label="开启八音盒">
+            <b></b><b></b><b></b><b></b><b></b>
+          </button>
+          <button id="find"><i class="icon" aria-hidden="true"></i>来信簿</button>
+        </nav>
+      </header>
+      <button id="star" aria-label="放飞全部来信" aria-pressed="false" title="放飞全部来信">
+        <img src="assets/theatre/star.webp" alt="" />
+      </button>
+      <footer>
+        <button id="wander">放飞来信</button>
+        <button id="random"><span>拆一封信</span></button>
+        <button id="history">
+          <img alt="" src="assets/theatre/crane.webp" /><span id="counter"></span>
+        </button>
+      </footer>
+      <div id="hint">左右拖动旋转 · 轻点拆阅</div>
+    </main>
+    <dialog id="letter" aria-labelledby="sender">
+      <button class="close" aria-label="收起信件">×</button>
+      <div class="spread">
+        <div class="art">
+          <button id="zoom" aria-label="放大立绘" aria-pressed="false">
+            <img id="portrait" alt="" />
+          </button>
+          <button id="retry" hidden>重新加载立绘</button>
+        </div>
+        <article>
+          <div class="post"><span>RHODES ISLAND</span><em>24 DEC</em></div>
+          <div class="ink">
+            <h2 id="sender"></h2>
+            <p id="message"></p>
+          </div>
+          <a id="source" target="_blank" rel="noopener">圣诞同人绘 · 干员档案 ↗</a>
+          <button id="finish-reading">折成纸鹤</button>
+        </article>
+      </div>
+    </dialog>
+    <dialog id="library" aria-labelledby="list-title">
+      <button class="close" aria-label="关闭来信簿">×</button>
+      <h2 id="list-title">来信簿</h2>
+      <input id="search" type="search" placeholder="寻找干员名或英文代号" aria-label="搜索干员" />
+      <div class="tabs">
+        <button aria-pressed="true">全部</button><button aria-pressed="false">未读</button
+        ><button aria-pressed="false">已读</button><span id="count" role="status"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+  </body>
+</html>
