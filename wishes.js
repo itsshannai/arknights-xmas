@@ -513,6 +513,7 @@ const wishes = [
  },
  {
   "id": "char_271_spikes",
+  "sceneRevision": "9cb053695a6d",
   "scenic": true,
   "christmasSkin": "芳汀的圣夜",
   "name": "芳汀",
@@ -603,6 +604,7 @@ const wishes = [
  },
  {
   "id": "char_298_susuro",
+  "sceneRevision": "77e2340507ac",
   "scenic": true,
   "christmasSkin": "苏苏洛的圣夜",
   "name": "苏苏洛",
@@ -1717,6 +1719,7 @@ const wishes = [
  },
  {
   "id": "char_4143_sensi",
+  "sceneRevision": "4809b07154ec",
   "scenic": true,
   "christmasSkin": "森西的圣夜",
   "name": "森西",
@@ -1741,6 +1744,7 @@ const wishes = [
  },
  {
   "id": "char_214_kafka",
+  "sceneRevision": "b556c59d33c2",
   "scenic": true,
   "christmasSkin": "卡夫卡的圣夜",
   "name": "卡夫卡",
@@ -1962,6 +1966,7 @@ const wishes = [
  },
  {
   "id": "char_4043_erato",
+  "sceneRevision": "8beaaaa9704a",
   "scenic": true,
   "christmasSkin": "埃拉托的圣夜",
   "name": "埃拉托",
@@ -2157,6 +2162,7 @@ const wishes = [
  },
  {
   "id": "char_4184_dolris",
+  "sceneRevision": "b20c5c65f6b8",
   "scenic": true,
   "christmasSkin": "三角初华的圣夜",
   "name": "三角初华",
@@ -2174,6 +2180,7 @@ const wishes = [
  },
  {
   "id": "char_4019_ncdeer",
+  "sceneRevision": "6dd1e7184413",
   "scenic": true,
   "christmasSkin": "九色鹿的圣夜",
   "name": "九色鹿",
@@ -2230,6 +2237,7 @@ const wishes = [
  },
  {
   "id": "char_4219_yukari",
+  "sceneRevision": "0914494e031d",
   "scenic": true,
   "christmasSkin": "岳羽由加莉的圣夜",
   "name": "岳羽由加莉",
@@ -2714,6 +2722,7 @@ const wishes = [
  },
  {
   "id": "char_1038_whitw2",
+  "sceneRevision": "bffaca45b29f",
   "scenic": true,
   "christmasSkin": "荒芜拉普兰德的圣夜",
   "name": "荒芜拉普兰德",
@@ -2860,6 +2869,7 @@ const wishes = [
  },
  {
   "id": "char_2023_ling",
+  "sceneRevision": "561cff9e94ee",
   "scenic": true,
   "christmasSkin": "令的圣夜",
   "name": "令",
@@ -3013,6 +3023,7 @@ const wishes = [
  },
  {
   "id": "char_4217_makoto",
+  "sceneRevision": "daf33d68e91f",
   "scenic": true,
   "christmasSkin": "结城理的圣夜",
   "name": "结城理",
@@ -3037,6 +3048,7 @@ const wishes = [
  },
  {
   "id": "char_2027_wang",
+  "sceneRevision": "f7fb9c0240a3",
   "scenic": true,
   "christmasSkin": "望的圣夜",
   "name": "望",
@@ -3279,6 +3291,7 @@ const wishes = [
  },
  {
   "id": "char_172_svrash",
+  "sceneRevision": "4ec7ef2747f7",
   "scenic": true,
   "christmasSkin": "银灰的圣夜",
   "name": "银灰",
@@ -3416,6 +3429,7 @@ const wishes = [
  },
  {
   "id": "char_188_helage",
+  "sceneRevision": "263e99f53867",
   "scenic": true,
   "christmasSkin": "赫拉格的圣夜",
   "name": "赫拉格",
@@ -3465,6 +3479,7 @@ const wishes = [
  },
  {
   "id": "char_4010_etlchi",
+  "sceneRevision": "d89b61987981",
   "scenic": true,
   "christmasSkin": "隐德来希的圣夜",
   "name": "隐德来希",
