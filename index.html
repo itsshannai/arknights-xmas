@@ -11,10 +11,10 @@
     <title>圣夜来信 · 罗德岛圣诞特别企划</title>
     <link rel="icon" type="image/webp" href="assets/theatre/crane.webp" />
     <link rel="preload" as="font" type="font/woff2" href="assets/dispatch/barlow.woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=dispatch1" />
+    <link rel="stylesheet" href="styles.css?v=dispatch2" />
     <script defer src="wishes.js?v=d6378cfaa2c9"></script>
-    <script defer src="tree.js?v=dispatch1"></script>
-    <script defer src="winter.js?v=dispatch1"></script>
+    <script defer src="tree.js?v=dispatch2"></script>
+    <script defer src="winter.js?v=dispatch2"></script>
   </head>
   <body>
     <main>
@@ -36,7 +36,12 @@
           <button id="sound" aria-pressed="false" aria-label="开启八音盒">
             <b></b><b></b><b></b><b></b><b></b>
           </button>
-          <button id="find"><i class="mail" aria-hidden="true"></i><span>来信簿</span></button>
+          <div class="inbox">
+            <button id="find"><i class="mail" aria-hidden="true"></i><span>来信簿</span></button>
+            <button id="history">
+              <img alt="" src="assets/theatre/crane.webp" /><strong id="counter"></strong>
+            </button>
+          </div>
         </nav>
       </header>
       <button id="star" aria-label="放飞全部来信" aria-pressed="false" title="放飞全部来信">
@@ -48,15 +53,27 @@
         <p id="dedication">博士，大家的信都到了。</p>
       </section>
       <div class="actions">
-        <button id="random"><span>拆一封信</span><i aria-hidden="true"></i></button>
+        <button id="random">
+          <span>随机拆一封</span>
+          <svg
+            width="24"
+            height="24"
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          >
+            <path
+              d="M2 6h3c6 0 8 12 14 12h3m-4-4 4 4-4 4M2 18h3c2.2 0 3.7-1.3 5.1-3.1m3.8-5.8C15.3 7.3 16.8 6 19 6h3m-4-4 4 4-4 4"
+            />
+          </svg>
+        </button>
         <button id="wander"><i aria-hidden="true"></i><span>放飞来信</span></button>
       </div>
-      <div id="hint">拖动旋转 · 点选信封</div>
-      <button id="history">
-        <img alt="" src="assets/theatre/crane.webp" /><span>已读</span><strong id="counter"></strong>
-      </button>
+      <div id="hint">左右拖动，点一封信拆开</div>
     </main>
-    <dialog id="letter" aria-labelledby="sender">
+    <dialog id="letter" aria-labelledby="sender" aria-describedby="message">
       <button class="close" aria-label="收起信件"></button>
       <div class="spread">
         <div class="art">
@@ -66,15 +83,23 @@
           <button id="retry" hidden>重新加载立绘</button>
         </div>
         <article>
-          <div class="post"><i class="tower"></i> RHODES ISLAND <time>12 / 24</time></div>
+          <div class="post">
+            <i class="tower" aria-hidden="true"></i> RHODES ISLAND <time datetime="12-24">12 / 24</time>
+          </div>
           <div class="ink">
-            <div id="alias" lang="en"></div>
-            <h2 id="sender"></h2>
+            <div class="address">致 博士</div>
             <p id="message"></p>
+            <div class="signature">
+              <div>
+                <h2 id="sender"></h2>
+                <div id="alias" lang="en"></div>
+              </div>
+              <img src="assets/dispatch/mark.svg" alt="" />
+            </div>
           </div>
           <div class="signoff">
+            <a id="source" target="_blank" rel="noopener">同人立绘 · <span>干员</span>档案 ↗</a>
             <button id="finish-reading">折成纸鹤</button>
-            <a id="source" target="_blank" rel="noopener">同人立绘 · 查看干员档案 ↗</a>
           </div>
         </article>
       </div>
@@ -82,14 +107,16 @@
     <dialog id="library" aria-labelledby="list-title">
       <button class="close" aria-label="关闭来信簿"></button>
       <div class="library-header">
-        <h2 id="list-title">来信簿 <small>MAIL ARCHIVE</small></h2>
-        <input
-          id="search"
-          type="search"
-          placeholder="搜索干员名或英文代号"
-          aria-label="搜索干员"
-          autocomplete="off"
-        />
+        <h2 id="list-title"><i class="tower" aria-hidden="true"></i>来信簿 <small>12 / 24</small></h2>
+        <label class="search-field">
+          <input
+            id="search"
+            type="search"
+            placeholder="搜索干员名或英文代号"
+            aria-label="搜索干员"
+            autocomplete="off"
+          />
+        </label>
         <div class="tabs">
           <button aria-pressed="true">全部</button>
           <button aria-pressed="false">未读</button>

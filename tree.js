@@ -18,6 +18,7 @@ function createPaperTree(records, read, open, accent) {
   let turn = 0,
     velocity = 0,
     clock = 0,
+    orbitTime = 0,
     last = 0,
     frame;
   let hover = null,
@@ -27,7 +28,8 @@ function createPaperTree(records, read, open, accent) {
     expanded = false;
   let suspended = false,
     assembling = true;
-  let tapped = null;
+  let tapped = null,
+    lastReturned = null;
   const pieces = [];
   const order = [];
   const textures = [];
@@ -36,156 +38,118 @@ function createPaperTree(records, read, open, accent) {
   const crane = new Image();
   crane.src = 'assets/theatre/crane.webp';
 
-  // Integrate the radius along the spiral. Equal lengths of paper occupy
-  // progressively shorter angles as the circumference grows.
-  const turns = 5.7;
-  // Ease the final revolution into the deck’s projected landing ring.
-  const rim = (v) => 0.095 + 0.88 * Math.min(1, v * 1.15);
-  const pitch = (v) => 0.041 + 0.86 * Math.min(1, v * 1.17);
-  const angleAt = (v) => v * tau * turns - 1.08;
-  function makeCourse(count, course) {
-    for (let i = 0; i < count; i++) {
-      const u = (i + 0.5) / count;
-      const v = (Math.sqrt(0.095 ** 2 + u * (0.975 ** 2 - 0.095 ** 2)) - 0.095) / 0.88;
-      const index = pieces.length;
-      const seed = noise(index);
-      const surface = course === 3;
-      const outer = course === 4;
-      let kind = 2;
-      if (course === 0) kind = i % 5 === 0 ? 1 : 2;
-      if (course === 1) kind = i % 4 === 0 ? 3 : 2;
-      if (course === 2) kind = i % 6 === 0 ? 1 : 2;
-      if (surface) kind = i % 11 === 2 ? 3 : i % 4 === 0 ? 1 : 0;
-      if (outer) kind = i % 3 === 0 ? 3 : 0;
-      const item = {
-        record: records[index],
-        index,
-        course,
-        seed,
-        kind,
-        outer,
-        azimuth: angleAt(v),
-        level: pitch(v),
-        distance: rim(v),
-        lift: 0,
-        x: 0,
-        y: 0,
-        z: 0,
-        width: 0,
-        height: 0,
-        angle: 0,
-      };
-      pieces.push(item);
-      order.push(item);
-    }
+  // Most mail is folded into the lit branches. Keep a few larger envelopes
+  // on the outer wire. Every point has a sender and can be picked directly.
+  const count = records.length;
+  const angleAt = (v) => v * tau * 5.25 - 1.27;
+  const rim = (v) => 0.075 + v * 0.95;
+  const pitch = (v) => 0.052 + v * 0.845;
+  const featured = Math.min(31, count);
+  const roster = records.slice();
+  // A seeded shuffle avoids clustering operators by rarity or release order.
+  for (let n = count - 1; n > 0; n--) {
+    const k = Math.floor(noise(n + 32) * (n + 1));
+    [roster[n], roster[k]] = [roster[k], roster[n]];
   }
-  const courses = [96, 100, 108, 119];
-  courses.forEach(makeCourse);
-  makeCourse(records.length - pieces.length, 4);
-  const particle = document.createElement('canvas');
-  particle.width = particle.height = 64;
-  const brush = particle.getContext('2d');
-  const halo = brush.createRadialGradient(32, 32, 0, 32, 32, 32);
-  halo.addColorStop(0, '#ffffff');
-  halo.addColorStop(0.09, '#b1f6ff');
-  halo.addColorStop(0.32, '#58cbff65');
-  halo.addColorStop(1, '#149cff00');
-  brush.fillStyle = halo;
-  brush.fillRect(0, 0, 64, 64);
+  for (let i = 0; i < count; i++) {
+    const outer = i < featured;
+    const seed = noise(i + 1);
+    const u = outer ? (i + 0.45) / featured : (i - featured + 0.5) / (count - featured);
+    const v = Math.sqrt(0.035 + u * 0.965) * 1.15 - 0.16;
+    const index = i;
+    const item = {
+      record: roster[index],
+      index,
+      seed,
+      outer,
+      kind: outer ? (i % 4 === 1 ? 3 : i % 3 === 0 ? 1 : 0) : i % 5 === 1 ? 3 : i % 5 === 2 ? 1 : 0,
+      azimuth: outer ? angleAt(v) : i * 2.39996,
+      level: outer ? pitch(v) : 0.02 + v * 0.93,
+      distance: rim(v) * (outer ? 1 : 0.35 + 0.6 * seed),
+      lift: 0,
+      x: 0,
+      y: 0,
+      z: 0,
+      width: 0,
+      height: 0,
+      angle: 0,
+    };
+    pieces.push(item);
+    order.push(item);
+  }
 
-  // Draw folded internal post in normalized print coordinates. Downsample
-  // and shade the paper stocks once so the same artwork can fill the screen.
+  function bloom(center, edge) {
+    const particle = document.createElement('canvas');
+    particle.width = particle.height = 80;
+    const brush = particle.getContext('2d');
+    const halo = brush.createRadialGradient(40, 40, 0, 40, 40, 40);
+    for (const [pos, alpha] of [
+      [0, 'ff'],
+      [0.08, 'ba'],
+      [0.23, '55'],
+      [0.52, '18'],
+      [1, '00'],
+    ])
+      halo.addColorStop(pos, (pos < 0.2 ? center : edge) + alpha);
+    brush.fillStyle = halo;
+    brush.fillRect(0, 0, 80, 80);
+    return particle;
+  }
+  const particle = bloom('#c2efff', '#5ebfe2');
+  const ember = bloom('#ffe5b0', '#ffa049');
+  const stamp = new Image();
+  stamp.src = 'assets/dispatch/mark.svg';
+  function warm(x, y, r, alpha = 1) {
+    context.globalAlpha = clamp(alpha);
+    context.drawImage(ember, x - r, y - r, 2 * r, 2 * r);
+  }
+  // A little roughness in the paper keeps the printed folds from reading
+  // as solid plastic at arm's length. Make the four stocks just once.
   function envelope(kind) {
-    const stock = [
-      ['#f8fdff', '#b0c2d0', '#203142', '#d53732'],
-      ['#c3e4f1', '#7fa2b9', '#1a3d57', '#1285bd'],
-      ['#395b78', '#0e263c', '#ddefff', '#21bcf5'],
-      ['#df473d', '#881529', '#fff4ef', '#ffe5c2'],
-    ];
-    const [paper, crease, ink, tape] = stock[kind];
+    const [paper, crease, shadow] = [
+      ['#fff9ec', '#ded3bd', '#998574'],
+      ['#eff6fa', '#b1c6d0', '#688394'],
+      ['#9eb4bb', '#758d9f', '#415669'],
+      ['#dc6652', '#a33530', '#701f20'],
+    ][kind];
     const tile = document.createElement('canvas');
     tile.width = 640;
     tile.height = 352;
     const c = tile.getContext('2d');
-    function shape(color, points) {
+    function shape(color, ...coords) {
       c.fillStyle = color;
       c.beginPath();
-      for (const [x, y] of points) c.lineTo(x, y);
+      for (let j = 0; j < coords.length; j += 2) c.lineTo(coords[j], coords[j + 1]);
       c.closePath();
       c.fill();
     }
-    c.fillStyle = crease;
+    const wash = c.createLinearGradient(0, 0, 620, 360);
+    wash.addColorStop(0, paper);
+    wash.addColorStop(1, crease);
+    c.fillStyle = wash;
     c.fillRect(0, 0, 640, 352);
-    shape(paper, [
-      [0, 352],
-      [316, 95],
-      [640, 352],
-    ]);
-    const fold = c.createLinearGradient(0, 0, 0, 195);
-    fold.addColorStop(0, paper);
-    fold.addColorStop(1, crease);
-    shape('#061b314f', [
-      [0, 0],
-      [640, 0],
-      [640, 42],
-      [320, 237],
-      [0, 42],
-    ]);
-    shape(fold, [
-      [0, 0],
-      [640, 0],
-      [640, 34],
-      [320, 219],
-      [0, 34],
-    ]);
-    shape(paper, [
-      [0, 24],
-      [320, 205],
-      [640, 24],
-      [640, 33],
-      [320, 217],
-      [0, 33],
-    ]);
-    c.fillStyle = tape;
-    c.fillRect(295, 147, 50, 112);
-    c.fillStyle = ink;
-    c.fillRect(28, 311, 202, 3);
-    for (let i = 0; i < 11; i++) c.fillRect(28 + 9 * i, 284, 2 + (i % 4), 21);
-    for (let i = 0; i < 7; i++)
-      shape(tape, [
-        [474 + i * 20, 317],
-        [483 + i * 20, 300],
-        [493 + i * 20, 300],
-        [484 + i * 20, 317],
-      ]);
-    c.fillStyle = ink;
-    c.font = 'bold 14px sans-serif';
-    c.fillText('RHODES ISLAND', 28, 42);
-    c.fillText('12 / 24', 559, 42);
-    shape(ink, [
-      [320, 48],
-      [362, 122],
-      [333, 122],
-      [330, 101],
-      [334, 98],
-      [334, 84],
-      [327, 84],
-      [327, 89],
-      [323, 89],
-      [323, 84],
-      [317, 84],
-      [317, 89],
-      [313, 89],
-      [313, 84],
-      [306, 84],
-      [306, 98],
-      [310, 101],
-      [307, 122],
-      [278, 122],
-    ]);
-    c.strokeStyle = '#d7f7ff80';
-    c.lineWidth = 3;
-    c.strokeRect(1, 1, 638, 350);
+    shape(shadow, 0, 352, 320, 98, 640, 352);
+    shape(crease, 0, 352, 320, 106, 640, 352);
+    shape(shadow, 0, 0, 640, 0, 640, 19, 320, 248, 0, 19);
+    shape(paper, 0, 0, 640, 0, 640, 8, 320, 217, 0, 8);
+    shape(wash, 0, 0, 640, 0, 640, 8, 320, 203, 0, 8);
+    c.fillStyle = kind === 3 ? '#f4d7a3' : '#ab3732';
+    c.beginPath();
+    c.arc(320, 204, 41, 0, tau);
+    c.fill();
+    c.strokeStyle = kind === 3 ? '#9a4129' : '#f9d9ad';
+    c.lineWidth = 4;
+    c.beginPath();
+    c.arc(320, 204, 33, 0, tau);
+    c.stroke();
+    shape(c.strokeStyle, 320, 182, 339, 216, 301, 216);
+    for (let i = 0; i < 33000; i++) {
+      c.fillStyle = i % 2 ? '#100c0510' : '#fffefa16';
+      c.fillRect(noise(i) * 640, noise(44 + i) * 352, 2, 2);
+    }
+    c.strokeStyle = '#fff5dd6e';
+    c.lineWidth = 5;
+    c.strokeRect(2, 2, 636, 348);
     return tile;
   }
   for (let kind = 0; kind < 4; kind++) {
@@ -208,6 +172,7 @@ function createPaperTree(records, read, open, accent) {
   crane.onload = refresh;
 
   function size() {
+    hover = null;
     w = canvas.clientWidth;
     h = canvas.clientHeight;
     ratio = min(devicePixelRatio, 2, Math.sqrt(3500000 / (w * h)));
@@ -217,9 +182,9 @@ function createPaperTree(records, read, open, accent) {
     axis = (w * parseFloat(style.getPropertyValue('--axis'))) / 100;
     tip = (h * parseFloat(style.getPropertyValue('--tip'))) / 100;
     foot = (h * parseFloat(style.getPropertyValue('--foot'))) / 100;
-    top = tip + star.offsetWidth * 0.47;
-    span = (foot - top) * 0.89;
-    radius = min(span * 0.59, (w - axis) * 0.855);
+    top = tip + star.offsetWidth * 0.16;
+    span = (foot - top) * 0.92;
+    radius = min(span * 0.49, (w - axis) * 0.855);
     refresh();
   }
   function glow(x, y, r, alpha = 1) {
@@ -257,104 +222,189 @@ function createPaperTree(records, read, open, accent) {
     }
     context.globalAlpha = 1;
   }
+  // A tier is a ring of folded, pointed boughs. Store the needle geometry
+  // in a local frame, then rotate and project around the tree's vertical axis.
+  const foliage = [];
+  for (let j = 0; j < 9; j++) {
+    const height = 0.16 + 0.099 * j;
+    const width = 0.145 + 0.093 * j;
+    const n = 10 + j * 2;
+    const tier = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i * tau) / n + j * 2.31;
+      const key = 71 * j + i;
+      const r = width * (0.9 + noise(key) * 0.16);
+      const y = height + (0.5 - noise(key + 12)) * 0.047;
+      const length = 0.12 + 0.075 * width;
+      const blade = (offset, reach, y0, brightness) => ({
+        s: sin(a + offset) * r * reach,
+        c: cos(a + offset) * r * reach,
+        y: y0,
+        light: brightness,
+      });
+      const base = blade(0.02, 0.32, y - length, 0);
+      const tip = blade(0, 1, y, 0);
+      const left = blade(-3.7 / n, 0.67, y - 0.25 * length, 0);
+      const right = blade(3.7 / n, 0.73, y - 0.24 * length, 0);
+      const ridge = blade(0.06, 0.85, y - 0.29 * length, 0);
+      const polygons = [
+        [base, left, ridge, tip],
+        [base, right, ridge, tip],
+      ];
+      const flecks = [];
+      for (let k = 0; k < 13; k++) {
+        const u = noise(key * 18 + k);
+        const skew = ((noise(key * 77 + k) - 0.5) * 8) / n;
+        const v = y - (1 - u) * length * 0.86 + 0.032 * (noise(k * 11 + key) - 0.5);
+        const dart = blade(skew, 0.52 + 0.52 * u, v, 0.16 + 0.82 * noise(key * 7 + k));
+        const root = blade(
+          skew * 0.65,
+          0.32 + 0.5 * u,
+          v - length * (0.17 + 0.3 * noise(key + k + 1)),
+          0,
+        );
+        const edge = blade(skew + 0.62 / n, 0.5 + 0.47 * u, v - 0.008, 0);
+        flecks.push([root, dart, edge]);
+      }
+      tier.push({ a, polygons, flecks });
+    }
+    foliage.unshift(tier);
+  }
+
+  const foliagePalette = [
+    '#071e30',
+    '#0e2e3f',
+    '#173f50',
+    '#1e5165',
+    '#296477',
+    '#37768b',
+    '#5492a3',
+    '#74adbf',
+    '#aed4dc',
+    '#f3faff',
+  ];
+  function boughs(amount) {
+    if (amount < 0.01) return;
+    const s = sin(turn),
+      c = cos(turn);
+    function vertex(p) {
+      const z = p.c * c - p.s * s;
+      const x = (p.s * c + p.c * s) / (1 - 0.13 * z);
+      context.lineTo(cx + radius * x, top + span * (p.y + 0.076 * z));
+    }
+    function facet(pts, color, opacity) {
+      context.beginPath();
+      for (const point of pts) vertex(point);
+      context.closePath();
+      context.fillStyle = foliagePalette[color];
+      context.globalAlpha = amount * opacity;
+      context.fill();
+    }
+    for (const tier of foliage) {
+      for (const bough of tier) bough.depth = cos(bough.a + turn);
+      tier.sort((a, b) => a.depth - b.depth);
+      for (const { a, polygons, flecks, depth } of tier) {
+        const lit = clamp(0.23 + 0.46 * depth - 0.34 * sin(a + turn));
+        const pale = 1 + Math.floor(lit * 3);
+        facet(polygons[0], pale, 0.76);
+        facet(polygons[1], pale - 1, 0.77);
+        for (let k = 0; k < flecks.length; k++) {
+          const f = flecks[k],
+            v = f[1].light;
+          facet(f, k % 4 === 1 ? pale - 1 : Math.floor(1 + lit * 3 + v * v * 5), 0.33 + 0.36 * v);
+        }
+      }
+    }
+    context.globalAlpha = 1;
+  }
+
   function projector(opacity) {
     context.globalCompositeOperation = 'lighter';
-    glow(
-      cx,
-      tip - (portrait.matches ? spread * h * 0.135 : 0),
-      span * 0.33,
-      0.42 + 0.12 * sin(clock * 2.3),
-    );
+    const y = tip - (portrait.matches ? spread * (tip - h * 0.15) : 0);
+    warm(cx, y, span * 0.23, opacity * (0.42 + 0.08 * sin(clock * 1.8)));
+    warm(cx, y, span * 0.06, opacity * 0.7);
     context.save();
     context.translate(cx, foot);
-    context.scale(1, 0.081);
-    glow(0, 0, radius * 1.5, 0.9 * opacity);
-    for (let i = 0; i < 2; i++) {
-      const r = radius * (0.87 + i * 0.15);
-      context.lineWidth = 2;
-      context.strokeStyle = '#6ee6ff';
-      context.globalAlpha = opacity * (0.29 + i * 0.1);
-      context.setLineDash(i === 1 ? [3, 11] : []);
-      context.beginPath();
-      context.arc(0, 0, r, clock * 0.3 + i, clock * 0.3 + i + tau * 0.84);
-      context.stroke();
-    }
+    context.scale(1, 0.084);
+    glow(0, 0, radius * 1.47, 0.85 * opacity);
+    warm(0, -radius * 0.04, radius * 0.64, 0.43 * opacity);
     context.restore();
-    for (let i = 0; i < 8; i++) {
-      const p = (clock * 0.12 + i / 8) % 1;
-      glow(cx + radius * 0.032 * sin(i), mix(foot, tip, p), radius * 0.55, 0.24 * opacity);
-    }
+    for (let i = 0; i < 6; i++)
+      glow(cx, foot - i * span * 0.15, radius * (0.94 - 0.08 * i), opacity * 0.105);
     context.globalAlpha = 1;
     context.globalCompositeOperation = 'source-over';
   }
   function position(item, dt, burst) {
     const { level, distance, seed, outer, index } = item;
-    // Settle the higher loops first. Input immediately takes over the rotation.
     const arrive = assembling ? 1 - ease(clamp((clock - level * 0.31 - seed * 0.13) / 1.12)) : 0;
-    const angle = item.azimuth + turn - arrive * (0.62 + level * 0.9);
-    const side = sin(angle),
-      front = cos(angle);
-    const topEdge = item.course - 1.5;
+    const a = item.azimuth + turn - arrive * (0.68 + level * 0.9);
     const folded = read.has(item.record.id);
-    const ring = distance * (outer || folded ? 1.018 : 0.846 + 0.068 * topEdge) * (1 + arrive * 0.29);
-    const bob = sin(clock * 1.1 + index) * 0.003 + sin(3 * angle + clock * 0.5) * 0.007;
-    const z = front * ring;
+    const front = cos(a);
+    const r = distance * (1 + arrive * 0.27);
+    const z = front * r;
     let depth = z;
-    let x = side * ring;
-    let y = level + topEdge * 0.029 + bob + z * 0.081 + arrive * 0.075 * sin(index);
-    const leaf = 0.68 + 0.32 * level + seed * 0.09;
-    let width = (outer ? 0.3 : 0.207) * leaf;
-    let tilt =
-      arrive * 0.45 * cos(index) +
-      Math.atan2(0.047 * front - 0.15 * side * ring, ring * 0.8 + 0.03) +
-      0.06 * sin(index * 83 + clock * 0.6);
-    let face = 0.1 + 0.9 * abs(front);
-    let light =
-      0.23 + 0.56 * front + 0.12 * sin(index * 11) + 0.16 * sin(angle * 2 - level * 30) + 0.07 * topEdge;
-    if (outer || folded) {
-      y -= outer ? 0.048 : 0;
-      if (folded) width = 0.25 * leaf;
-      tilt = -0.24 * sin(angle * 2) + 0.19 * cos(index);
-      face = 0.05 + 0.95 * abs(front);
-      light += 0.26;
-    }
-
-    // In the second formation the same pieces orbit along a wide rising helix.
+    let x = sin(a) * r;
+    let y = level + z * 0.076 + sin(orbitTime * 1.36 + index) * 0.004 + arrive * 0.08 * sin(index);
+    let weight = outer ? 1 : 0;
+    let tilt = 0.19 * sin(a * 2 + index) + 0.14 * cos(a + index * 11) + 0.04 * sin(clock * 1.7 + index);
+    let face = 0.62 + 0.38 * abs(front);
+    let light = 0.65 + 0.41 * front - 0.13 * sin(a);
     if (spread > 0) {
-      const path = index / pieces.length;
-      const a = path * 4.35 * tau + turn * 1.37 + clock * 0.13;
-      const orbit = cos(a);
-      const reach = 0.78 + 0.19 * sin(path * 7 + 0.83);
-      const room = portrait.matches ? w * 0.39 : min(w * 0.367, h * 0.68);
+      const path = index / count;
+      const angle = path * 4.45 * tau + turn * 1.37 + orbitTime * 0.12;
+      const orbit = cos(angle);
+      const reach = 0.7 + 0.26 * sin(path * 5 + 0.2);
+      const room = portrait.matches ? w * 0.366 : min(w * 0.249, h * 0.64);
       depth = mix(z, orbit * reach, spread);
-      x = mix(x, (sin(a) * room * reach) / radius, spread);
-      y = mix(y, 0.05 + path * 0.91 + 0.135 * orbit + 0.032 * sin(index * 12 + clock * 0.65), spread);
-      width = mix(width, (index % 6 === 0 ? 0.33 : 0.116) * (0.58 + 0.64 * clamp(orbit)), spread);
-      tilt = mix(tilt, -0.52 * sin(a) + 0.37 * sin(index * 0.28 + clock * 0.37), spread);
-      face = mix(face, 0.34 + 0.66 * abs(orbit), spread);
-      light = mix(light, 0.35 + 0.58 * orbit + 0.09 * sin(index), spread);
-      if (index % 6 === 0) depth += spread * 0.065;
-      if (folded) {
-        width = mix(width, 0.33 * (0.66 + 0.44 * clamp(orbit)), spread);
-        depth += spread * 0.15 * clamp(orbit);
-      }
+      x = mix(x, (sin(angle) * room * reach) / radius, spread);
+      y = mix(
+        y,
+        0.049 + path * 0.93 + 0.087 * orbit + 0.032 * sin(index * 12 + orbitTime * 0.65),
+        spread,
+      );
+      weight = mix(weight, index % 13 === 0 ? 1 : 0, spread);
+      tilt = mix(tilt, -0.29 * sin(angle) + 0.25 * sin(index * 0.28 + clock * 0.37), spread);
+      face = mix(face, 0.59 + 0.41 * abs(orbit), spread);
+      light = mix(light, 0.57 + 0.49 * orbit, spread);
     }
-    item.lift = mix(item.lift, hover === item ? 1 : 0, still.matches ? 1 : 1 - Math.exp(-dt * 12));
+    const nearby = outer || item === lastReturned;
+    const picked = item === hover || (!drag?.moved && item === drag?.item);
+    item.lift = mix(item.lift, picked ? 1 : 0, still.matches ? 1 : 1 - Math.exp(-dt * 15));
     const lift = item.lift;
     const perspective = 1 / (1 - depth * 0.13);
-    const scale = radius * width * perspective * (1 + lift * 0.8);
-    if (folded) depth += clamp(front) * 0.14 * (1 - spread);
-    const release = burst * (0.55 + seed * 0.83);
+    const width = mix(
+      0.02 + 0.034 * seed,
+      (0.145 + 0.067 * level + 0.02 * seed) * (1 + spread * 0.21),
+      weight,
+    );
+    const scale = mix(
+      radius * width * perspective * (outer ? 0.71 + 0.29 * clamp(front + spread) : 1),
+      max(48, min(105, radius * 0.45)),
+      lift,
+    );
+    const release = burst * (0.5 + seed * 0.8);
     item.x = cx + radius * x * perspective + release * (x < 0 ? -1 : 1) * w * (0.35 + level * 0.21);
-    item.y = top + y * span - lift * scale * 0.25 + release * h * (sin(index) * 0.31 - 0.15);
-    if (portrait.matches) item.y -= spread * (1 - y) * h * 0.135;
-    item.z = depth + lift * 3;
-    item.angle = tilt * (1 - lift * 0.8) + release * 5 * sin(index);
+    item.y = top + y * span - lift * scale * 0.22 + release * h * (sin(index) * 0.31 - 0.15);
+    if (portrait.matches) {
+      item.y -= spread * (1 - y) * (tip - h * 0.15);
+      // Bend the lower helix away from the portrait, including on wide tablets.
+      if (x < 0) item.x += spread * clamp((y - 0.38) * 3) * 0.49 * radius * -x * perspective;
+    }
+    item.z = depth + lift * 4 + weight * 0.23;
+    item.angle = tilt * (1 - lift * 0.86) + release * 4 * sin(index);
     item.width = scale * mix(face, 1, lift);
-    item.height = scale * 0.55 * (0.48 + 0.52 * mix(face, 1, lift));
-    const recess = (outer || folded ? 0 : 0.12 + 0.1 * (1 - front)) * (1 - spread);
-    item.shade = Math.round(8 * clamp(light + lift + (outer ? 0.1 : 0) - recess));
-    item.opacity = mix(0.28 + 0.72 * clamp((front + 0.83) * 1.9), 1, Math.max(spread, lift));
+    item.height = scale * 0.55;
+    item.shade = Math.round(8 * clamp(light + lift));
+    const brightness = nearby ? 1 : 0.58 + 0.42 * seed;
+    const edge = mix(front, depth, spread);
+    item.opacity = mix(brightness * (0.18 + 0.82 * clamp((edge + 0.27) * 1.7)), 1, lift);
+    item.weight = max(lift, weight, folded && item === lastReturned ? 1 : 0);
+    if (item === lastReturned && folded) {
+      item.width = max(item.width, radius * 0.21);
+      item.height = item.width * 0.66;
+    }
+    item.far = edge < -0.18 && lift < 0.01;
+    item.folded = folded;
   }
   function paintPaper(item, x, y, width, height, angle, shade, isBird) {
     const image =
@@ -376,85 +426,95 @@ function createPaperTree(records, read, open, accent) {
     context.drawImage(image, -width / 2, -height / 2, width, height);
     context.restore();
   }
-  function drawPapers(dt, burst) {
+  function drawPapers(dt, burst, strand) {
     for (const item of pieces) position(item, dt, burst);
     order.sort((a, b) => a.z - b.z);
-    for (const item of order) {
-      if (item === flight?.item) continue;
-      context.globalAlpha = item.opacity * (1 - burst * 0.92);
-      if (item.lift > 0.05) {
-        glow(item.x, item.y, item.width * 1.05, item.lift * 0.87);
-        context.globalAlpha = 1;
+    for (let pass = 0; pass < 2; pass++) {
+      if (pass === 0) lights(false, strand);
+      if (pass === 1) boughs(strand);
+      if (pass === 1) lights(true, strand);
+      for (const item of order) {
+        if (item === flight?.item || item.far !== (pass === 0)) continue;
+        const { x, y, width, height, lift, weight, angle, shade, folded } = item;
+        let alpha = item.opacity * (1 - burst * 0.95);
+        if (weight < 0.05) {
+          // A folded note in the distance reads as a single fleck of light.
+          const twinkle = 0.58 + 0.42 * sin(clock * 1.8 + item.index);
+          const size = max(1.1, width * (0.28 + spread * 0.22));
+          context.globalCompositeOperation = 'lighter';
+          const lamp = item.seed > 0.34 ? warm : glow;
+          lamp(x, y, size * 4.5, alpha * (0.72 + 0.27 * twinkle));
+          context.globalCompositeOperation = 'source-over';
+          context.globalAlpha = alpha;
+          if (folded) paintPaper(item, x, y, width * 1.5, height, angle, shade, true);
+          else if (spread > 0.4) paintPaper(item, x, y, width, height, angle, shade, false);
+          else {
+            context.fillStyle = item.seed > 0.34 ? '#ffdf9a' : '#d0eeff';
+            context.beginPath();
+            context.arc(x, y, size * (0.36 + 0.21 * twinkle), 0, tau);
+            context.fill();
+          }
+        } else {
+          if (lift > 0.025) warm(x, y, width * 1.12, lift * 0.72);
+          context.globalAlpha = alpha;
+          paintPaper(item, x, y, width, height, angle, shade, folded);
+        }
       }
-      paintPaper(
-        item,
-        item.x,
-        item.y,
-        item.width,
-        item.height,
-        item.angle,
-        item.shade,
-        read.has(item.record.id),
-      );
     }
     context.globalAlpha = 1;
   }
-  // Draw successive visible arcs as one path, with traveling highlights.
+
   function lights(front, opacity) {
     if (opacity < 0.01) return;
     context.globalCompositeOperation = 'lighter';
+    const samples = 640;
     context.beginPath();
     let connected = false;
-    const samples = 680;
     for (let i = 0; i <= samples; i++) {
-      const v = i / samples;
-      const a = angleAt(v) + turn;
-      const reach = rim(v) * 1.025;
-      const z = cos(a) * reach;
+      const v = i / samples,
+        a = angleAt(v) + turn;
+      const r = rim(v);
+      const z = cos(a) * r;
       if (z >= 0 !== front) {
         connected = false;
         continue;
       }
-      const x = cx + (radius * sin(a) * reach) / (1 - 0.13 * z);
-      const y = top + span * (pitch(v) + 0.075 + 0.081 * z + 0.007 * sin(a * 3 + clock * 0.5));
+      const x = cx + (radius * sin(a) * r) / (1 - 0.13 * z);
+      const y = top + span * (pitch(v) + 0.076 * z);
       if (connected) context.lineTo(x, y);
       else context.moveTo(x, y);
       connected = true;
-      const pulse = 0.46 + 0.31 * sin(i * 0.086 - clock * 2.4);
-      glow(x, y, i % 8 === 0 ? span * 0.028 : span * 0.006, opacity * pulse);
-      const offset = sin(2.7 * i + clock) * span * 0.026;
-      glow(x + offset, y + sin(i + clock * 0.7) * span * 0.038, span * 0.008, pulse * 0.68 * opacity);
+      const pulse = 0.7 + 0.28 * sin(i * 0.13 - clock * 2.1);
+      const intensity = opacity * pulse * (front ? 0.95 : 0.28);
+      const size = span * (0.004 + v * 0.0045);
+      if (i % 4 === 0) {
+        warm(x, y, size * 4.2, intensity * 0.96);
+        warm(x, y, size * 1.32, intensity);
+        if (i % 12 === 0) warm(x, y, size * 2.5, intensity * 0.83);
+      }
+      const d = sin(i * 3.21) * size * 2.8;
+      warm(x + d, y + cos(i * 2.33) * size * 3, size * 0.71, intensity * 0.75);
     }
-    context.globalAlpha = 0.78 * opacity;
-    context.strokeStyle = '#a2ecff';
-    context.lineWidth = 1.05;
+    context.lineWidth = max(0.6, span * 0.0016);
+    context.globalAlpha = opacity * (front ? 0.62 : 0.17);
+    context.strokeStyle = '#fbc37c';
     context.stroke();
-    for (let i = 0; i < 32; i++) {
-      const v = ((i + clock * 0.42) % 32) / 32;
-      const a = angleAt(v) + turn;
-      const r = rim(v) * 1.025;
-      const z = cos(a) * r;
-      if (z >= 0 !== front) continue;
-      const x = cx + (radius * sin(a) * r) / (1 - 0.13 * z);
-      const y = top + span * (pitch(v) + 0.075 + 0.081 * z + 0.007 * sin(a * 3 + clock * 0.5));
-      glint(x, y, span * (0.017 + 0.012 * sin(i * 47 + clock * 2)), opacity);
-    }
     context.globalAlpha = 1;
     context.globalCompositeOperation = 'source-over';
   }
   function motes(opacity) {
     if (opacity < 0.01) return;
     context.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 390; i++) {
+    for (let i = 0; i < 540; i++) {
       const [a, b, s] = dust[i];
-      const t = (a + clock * 0.031) % 1;
-      const angle = turn + tau * (t * 2.14 + b * 0.076) + clock * 0.31;
-      const r = radius * (0.115 + 1.16 * t);
+      const t = (a + clock * 0.022) % 1;
+      const angle = turn + tau * (t * 2.14 + b * 0.42) + clock * 0.22;
+      const r = radius * (0.08 + 1.18 * t) * (1 + spread * 0.35);
       const x = cx + sin(angle) * r;
-      const y = top + span * (t + cos(angle) * 0.1 + (s - 0.5) * 0.093);
-      const alpha = opacity * sin(t * Math.PI) * (0.61 + 0.38 * sin(clock * 2 + 13 * i));
-      if (i % 26 === 0) glint(x, y, 4 + 6 * s, alpha);
-      else glow(x, y, 1.5 + 4 * s, alpha * 0.83);
+      const y = top + span * (t + cos(angle) * 0.08 + (s - 0.5) * 0.105);
+      const alpha = opacity * sin(t * Math.PI) * (0.5 + 0.35 * sin(clock * 2 + 13 * i));
+      if (i % 26 === 0) glint(x, y, span * (0.004 + 0.009 * s), alpha);
+      else (i % 4 === 1 ? warm : glow)(x, y, 1.9 + 4.2 * s, alpha * 0.83);
     }
     context.globalAlpha = 1;
     context.globalCompositeOperation = 'source-over';
@@ -465,6 +525,7 @@ function createPaperTree(records, read, open, accent) {
     hover = null;
     accent('open');
     if (still.matches) {
+      refresh();
       open(item.record);
       return;
     }
@@ -480,94 +541,120 @@ function createPaperTree(records, read, open, accent) {
     stage.classList.add('choosing');
     refresh();
   }
-  function unseal(item, x, y, width, angle, progress) {
-    const height = width * 0.55;
-    const fold = height * 0.62;
-    const image = fullSize[item.kind];
-    context.save();
-    context.translate(x, y + height * progress * 0.24);
-    context.rotate(angle);
-    context.translate(-width / 2, -height / 2);
-    function flap() {
-      context.beginPath();
-      context.moveTo(0, 0);
-      context.lineTo(width, 0);
-      context.lineTo(width * 0.5, fold);
-      context.closePath();
-      context.clip();
+  // Lift the actual flap before drawing the addressed insert. The hidden
+  // half of the paper stays behind the pocket until the letter slides out.
+  function unseal(item, x, y, width, angle, p) {
+    const c = context,
+      H = 0.55 * width,
+      fold = H * 0.605;
+    const flap = ease(clamp(p / 0.36));
+    const pull = ease(clamp((p - 0.22) / 0.55));
+    const face = fullSize[item.kind];
+    c.save();
+    c.translate(x, y + H * (flap * 0.19 + pull * 0.21));
+    c.rotate(angle);
+    c.translate(-width / 2, -H / 2);
+    c.fillStyle = '#71665c';
+    c.fillRect(0, 0, width, H);
+    function lid() {
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.lineTo(width, 0);
+      c.lineTo(width * 0.5, fold);
+      c.closePath();
+      c.clip();
     }
-    context.fillStyle = '#102030';
-    context.fillRect(0, 0, width, height);
-    context.save();
-    context.scale(1, cos(Math.PI * progress));
-    flap();
-    context.drawImage(image, 0, 0, width, height);
-    context.restore();
-    context.fillStyle = '#e8f4fc';
-    context.fillRect(
-      width * 0.04,
-      -height * 0.64 * progress,
-      width * 0.92,
-      height * (0.64 * progress + 0.8),
-    );
-    context.save();
-    context.beginPath();
-    context.moveTo(0, 0);
-    context.lineTo(width * 0.5, fold);
-    context.lineTo(width, 0);
-    context.lineTo(width, height);
-    context.lineTo(0, height);
-    context.clip();
-    context.drawImage(image, 0, 0, width, height);
-    context.restore();
-    context.restore();
+    function cover() {
+      c.save();
+      c.scale(1, cos(Math.PI * flap));
+      lid();
+      if (flap > 0.5) {
+        c.fillStyle = item.kind === 3 ? '#9e3e35' : '#d4cbb7';
+        c.fillRect(0, 0, width, H);
+      } else c.drawImage(face, 0, 0, width, H);
+      c.restore();
+    }
+    if (flap > 0.5) cover();
+    c.save();
+    c.scale(width / 640, width / 640);
+    c.translate(23, -pull * 235);
+    c.fillStyle = '#faf8ef';
+    c.fillRect(0, 0, 594, Math.min(475, 311 + pull * 235));
+    c.fillStyle = '#19232b';
+    c.font = 'bold 22px Barlow, sans-serif';
+    c.fillText('RHODES ISLAND', 39, 48);
+    c.fillRect(39, 65, 381, 1);
+    c.font = 'bold 39px "PingFang SC", sans-serif';
+    c.fillText('致  博士', 39, 132);
+    c.font = '600 33px Barlow, sans-serif';
+    c.fillStyle = '#51616c';
+    c.fillText(item.record.alias.toUpperCase(), 39, 187, 496);
+    if (stamp.naturalWidth) {
+      c.translate(506, 79);
+      c.rotate(-0.19);
+      c.drawImage(stamp, -49, -49, 98, 98);
+    }
+    c.restore();
+    c.save();
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(width * 0.5, fold);
+    c.lineTo(width, 0);
+    c.lineTo(width, H);
+    c.lineTo(0, H);
+    c.clip();
+    c.drawImage(face, 0, 0, width, H);
+    c.restore();
+    if (flap <= 0.5) cover();
+    c.restore();
   }
   function animateLetter(p) {
     const { item, returning } = flight;
-    const v = ease(returning ? p : min(1, p * 1.36));
     const bird = returning || read.has(item.record.id);
-    const base = min(w * 0.67, h * 0.48);
+    const v = ease(returning ? p : min(1, p * 2.5));
+    const base = min(w * 0.75, h * 0.47);
     const fly = returning ? 1 - v : v;
     const x =
       mix(returning ? item.x : flight.x, w * 0.5, fly) +
       sin(v * Math.PI) * w * (returning ? 0.14 : -0.04);
     const y =
       mix(returning ? item.y : flight.y, h * 0.48, fly) - sin(v * Math.PI) * h * (returning ? 0.27 : 0.1);
-    const width = mix(returning ? item.width : flight.width, base * (bird ? 0.78 : 1), fly);
-    const angle = mix(returning ? item.angle : flight.angle, 0, fly) + sin(v * Math.PI) * 0.34;
+    const width = mix(returning ? item.width : flight.width, base * (bird ? 0.71 : 1), fly);
+    const angle = mix(returning ? item.angle : flight.angle, 0, fly) + sin(v * Math.PI) * 0.27;
     context.globalCompositeOperation = 'lighter';
-    glow(x, y, width * 1.14, 0.85);
-    for (let i = 0; i < 90; i++) {
+    warm(x, y, width * 1.1, 0.38);
+    for (let i = 0; i < 72; i++) {
       const [u, a, r] = dust[i];
-      const orbit = width * (0.25 + u * 0.8) * sin(Math.PI * v);
-      glint(
+      const orbit = width * (0.38 + u * 0.63) * sin(Math.PI * v);
+      (i % 8 === 1 ? glint : warm)(
         x + orbit * cos(a * tau + v * 3),
         y + orbit * sin(a * tau + v * 3),
-        2 + 5 * r,
+        2 + 8 * r,
         sin(Math.PI * v) * r,
       );
     }
     context.globalCompositeOperation = 'source-over';
     context.globalAlpha = 1;
-    if (!bird && p > 0.62) {
-      unseal(item, x, y, width, angle, ease((p - 0.62) / 0.38));
-    } else {
-      paintPaper(item, x, y, width, width * 0.55, angle, 8, bird);
-    }
-    if (!returning && p > 0.79) {
-      context.globalCompositeOperation = 'lighter';
-      glow(x, y, width * 4 * (p - 0.79), clamp((p - 0.79) * 6));
-      context.globalCompositeOperation = 'source-over';
-      context.globalAlpha = 1;
-    }
+    if (!bird && p > 0.36) unseal(item, x, y, width, angle, (p - 0.36) / 0.64);
+    else paintPaper(item, x, y, width, width * 0.55, angle, 8, bird);
   }
   function draw(now) {
     if (suspended || document.hidden) return;
+    const pick = drag ? (drag.moved ? null : drag.item) : hover;
+    const caption = pick
+      ? pick.record.name + '  ·  致博士'
+      : read.size === count
+        ? '点选纸鹤重读'
+        : expanded
+          ? '点选来信，轻触星芒收拢'
+          : '左右拖动，点一封信拆开';
+    if (hint.textContent !== caption) hint.textContent = caption;
     const seconds = last ? min(0.05, (now - last) / 1000) : 0;
     last = now;
     if (!still.matches) clock += seconds;
     if (still.matches || clock >= 1.56) assembling = false;
     if (!drag && !hover && !flight && !still.matches) {
+      orbitTime += seconds;
       turn += seconds * (velocity + 0.065);
       velocity *= Math.exp(-seconds * 3.6);
     }
@@ -576,15 +663,14 @@ function createPaperTree(records, read, open, accent) {
     if (abs(spread - target) < 0.001) spread = target;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, w, h);
-    const progress = flight ? clamp((now - flight.start) / (flight.returning ? 1130 : 1060)) : 0;
-    const burst = flight ? ease(flight.returning ? 1 - progress : progress) : 0;
-    cx = mix(axis, w * 0.5, spread);
+    const duration = flight && (flight.returning || read.has(flight.item.record.id)) ? 930 : 1300;
+    const progress = flight ? clamp((now - flight.start) / duration) : 0;
+    const burst = flight ? ease(flight.returning ? 1 - progress : min(1, progress * 1.65)) : 0;
+    cx = mix(axis, w * (portrait.matches ? 0.5 : 0.693), spread);
     snowfall();
     projector(1 - burst);
     const strand = (1 - spread) * (1 - burst) * (assembling ? ease(clamp(clock / 1.3)) : 1);
-    lights(false, strand);
-    drawPapers(seconds, burst);
-    lights(true, strand);
+    drawPapers(seconds, burst, strand);
     motes(1 - burst);
     if (flight) {
       animateLetter(progress);
@@ -607,21 +693,34 @@ function createPaperTree(records, read, open, accent) {
     x -= bounds.left;
     y -= bounds.top;
     let nearest = null,
-      distance = portrait.matches ? 20 : 13;
+      distance = portrait.matches ? 25 : 21;
     for (let i = order.length - 1; i >= 0; i--) {
       const item = order[i];
+      if (item.far || item.opacity < 0.16) continue;
       const dx = x - item.x,
         dy = y - item.y;
       const u = dx * cos(item.angle) + dy * sin(item.angle);
       const v = dy * cos(item.angle) - dx * sin(item.angle);
       const gap = Math.hypot(max(0, abs(u) - item.width * 0.5), max(0, abs(v) - item.height * 0.5));
-      if (gap === 0) return item;
-      if (gap < distance && item.z >= 0) {
+      if (gap === 0 && item.weight > 0.3) return item;
+      const error = gap + (item.weight > 0.3 ? 0 : 7);
+      if (error < distance && item.z >= 0) {
         nearest = item;
-        distance = gap;
+        distance = error;
       }
     }
     return nearest;
+  }
+  // Lift changes the projected hit box. Preserve the user's intent at the
+  // original pointer position while the chosen letter rises above its wire.
+  let anchorX = 0,
+    anchorY = 0;
+  function atPointer(e) {
+    if (e.pointerType === 'mouse' && hover && Math.hypot(e.clientX - anchorX, e.clientY - anchorY) < 7)
+      return hover;
+    anchorX = e.clientX;
+    anchorY = e.clientY;
+    return hit(anchorX, anchorY);
   }
   canvas.onpointerdown = (e) => {
     if (flight || drag || e.button !== 0) return;
@@ -635,15 +734,16 @@ function createPaperTree(records, read, open, accent) {
       start: turn,
       last: e.timeStamp,
       moved: false,
-      item: hit(e.clientX, e.clientY),
+      item: atPointer(e),
     };
     velocity = 0;
+    refresh();
   };
   canvas.onpointermove = (e) => {
     if (flight) return;
     if (!drag) {
       if (e.pointerType === 'touch') return;
-      hover = hit(e.clientX, e.clientY);
+      hover = atPointer(e);
       canvas.style.cursor = hover ? 'pointer' : 'grab';
     } else if (e.pointerId === drag.id) {
       const dx = e.clientX - drag.x;
@@ -714,7 +814,7 @@ function createPaperTree(records, read, open, accent) {
     star.title = expanded ? '聚成圣诞树' : '放飞全部来信';
     star.setAttribute('aria-label', star.title);
     star.setAttribute('aria-pressed', String(expanded));
-    hint.textContent = expanded ? '点选来信 · 点击星芒收拢' : '拖动旋转 · 点选信封';
+
     accent('turn');
     refresh();
   };
@@ -741,8 +841,9 @@ function createPaperTree(records, read, open, accent) {
       if (record && !still.matches) {
         const item = pieces.find((piece) => piece.record === record);
         turn = expanded
-          ? -((item.index / pieces.length) * 4.35 * tau + clock * 0.13) / 1.37
+          ? -((item.index / pieces.length) * 4.45 * tau + orbitTime * 0.12) / 1.37
           : -item.azimuth;
+        lastReturned = item;
         velocity = 0;
         flight = { item, start: performance.now(), returning: true };
         stage.classList.add('choosing');
