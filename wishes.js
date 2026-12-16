@@ -41,6 +41,7 @@ const wishes = [
  },
  {
   "id": "char_4077_palico",
+  "sceneRevision": "d47e0c85f63b",
   "scenic": true,
   "christmasSkin": "泰拉大陆调查团的圣夜",
   "name": "泰拉大陆调查团",
@@ -293,6 +294,7 @@ const wishes = [
  },
  {
   "id": "char_328_cammou",
+  "sceneRevision": "e2bbd1c2eaba",
   "scenic": true,
   "christmasSkin": "卡达的圣夜",
   "name": "卡达",
@@ -816,7 +818,7 @@ const wishes = [
  },
  {
   "id": "char_4199_makiri",
-  "sceneRevision": "e992e60a8e1d",
+  "sceneRevision": "557073cef4fe",
   "scenic": true,
   "christmasSkin": "松桐的圣夜",
   "name": "松桐",
@@ -1313,6 +1315,7 @@ const wishes = [
  },
  {
   "id": "char_002_amiya",
+  "sceneRevision": "d15f88738b2f",
   "scenic": true,
   "christmasSkin": "阿米娅的圣夜",
   "name": "阿米娅",
@@ -2464,6 +2467,7 @@ const wishes = [
  },
  {
   "id": "char_197_poca",
+  "sceneRevision": "085f48a40893",
   "scenic": true,
   "christmasSkin": "早露的圣夜",
   "name": "早露",
@@ -2624,6 +2628,7 @@ const wishes = [
  },
  {
   "id": "char_213_mostma",
+  "sceneRevision": "1822320df3fd",
   "scenic": true,
   "christmasSkin": "莫斯提马的圣夜",
   "name": "莫斯提马",
@@ -2991,6 +2996,7 @@ const wishes = [
  },
  {
   "id": "char_437_mizuki",
+  "sceneRevision": "c9bd3d24d0c9",
   "scenic": true,
   "christmasSkin": "水月的圣夜",
   "name": "水月",
@@ -3048,7 +3054,7 @@ const wishes = [
  },
  {
   "id": "char_2027_wang",
-  "sceneRevision": "f7fb9c0240a3",
+  "sceneRevision": "a37de960af7e",
   "scenic": true,
   "christmasSkin": "望的圣夜",
   "name": "望",
@@ -3170,6 +3176,7 @@ const wishes = [
  },
  {
   "id": "char_2025_shu",
+  "sceneRevision": "b0d84075d7b7",
   "scenic": true,
   "christmasSkin": "黍的圣夜",
   "name": "黍",
@@ -3178,6 +3185,7 @@ const wishes = [
  },
  {
   "id": "char_2014_nian",
+  "sceneRevision": "dcd4b31b3c86",
   "scenic": true,
   "christmasSkin": "年的圣夜",
   "name": "年",
@@ -3243,6 +3251,7 @@ const wishes = [
  },
  {
   "id": "char_2026_yu",
+  "sceneRevision": "fd7c57dec32a",
   "scenic": true,
   "christmasSkin": "余的圣夜",
   "name": "余",
@@ -3479,7 +3488,7 @@ const wishes = [
  },
  {
   "id": "char_4010_etlchi",
-  "sceneRevision": "d89b61987981",
+  "sceneRevision": "297438fc7802",
   "scenic": true,
   "christmasSkin": "隐德来希的圣夜",
   "name": "隐德来希",
