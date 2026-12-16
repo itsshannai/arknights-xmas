@@ -38,7 +38,8 @@ function loadArt() {
   $('retry').hidden = true;
   portrait.classList.remove('ready');
   portrait.alt = active.name + ' · 圣诞立绘';
-  portrait.src = 'assets/christmas-scenes/' + active.id + '.webp';
+  const revision = active.sceneRevision ? '?v=' + active.sceneRevision : '';
+  portrait.src = 'assets/christmas-scenes/' + active.id + '.webp' + revision;
   if (portrait.complete && portrait.naturalWidth) portrait.classList.add('ready');
 }
 portrait.onload = () => portrait.classList.add('ready');

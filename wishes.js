@@ -73,6 +73,7 @@ const wishes = [
  },
  {
   "id": "char_4188_confes",
+  "sceneRevision": "d4e6fd794344",
   "scenic": true,
   "christmasSkin": "CONFESS-47的圣夜",
   "name": "CONFESS-47",
@@ -170,6 +171,7 @@ const wishes = [
  },
  {
   "id": "char_281_popka",
+  "sceneRevision": "9042d5cd75be",
   "scenic": true,
   "christmasSkin": "泡普卡的圣夜",
   "name": "泡普卡",
@@ -462,6 +464,7 @@ const wishes = [
  },
  {
   "id": "char_159_peacok",
+  "sceneRevision": "aceab98ec2b9",
   "scenic": true,
   "christmasSkin": "断罪者的圣夜",
   "name": "断罪者",
@@ -811,6 +814,7 @@ const wishes = [
  },
  {
   "id": "char_4199_makiri",
+  "sceneRevision": "e992e60a8e1d",
   "scenic": true,
   "christmasSkin": "松桐的圣夜",
   "name": "松桐",
@@ -901,6 +905,7 @@ const wishes = [
  },
  {
   "id": "char_4144_chilc",
+  "sceneRevision": "be4781ced797",
   "scenic": true,
   "christmasSkin": "齐尔查克的圣夜",
   "name": "齐尔查克",
@@ -1013,6 +1018,7 @@ const wishes = [
  },
  {
   "id": "char_140_whitew",
+  "sceneRevision": "8b40e4088a2b",
   "scenic": true,
   "christmasSkin": "拉普兰德的圣夜",
   "name": "拉普兰德",
@@ -1045,6 +1051,7 @@ const wishes = [
  },
  {
   "id": "char_252_bibeak",
+  "sceneRevision": "b02ac4edde24",
   "scenic": true,
   "christmasSkin": "柏喙的圣夜",
   "name": "柏喙",
@@ -1231,6 +1238,7 @@ const wishes = [
  },
  {
   "id": "char_498_inside",
+  "sceneRevision": "4b8cd6d2c9d6",
   "scenic": true,
   "christmasSkin": "隐现的圣夜",
   "name": "隐现",
@@ -1790,6 +1798,7 @@ const wishes = [
  },
  {
   "id": "char_163_hpsts",
+  "sceneRevision": "70959ffcf6c7",
   "scenic": true,
   "christmasSkin": "火神的圣夜",
   "name": "火神",
@@ -1798,6 +1807,7 @@ const wishes = [
  },
  {
   "id": "char_4207_branch",
+  "sceneRevision": "fc4ae23e3c94",
   "scenic": true,
   "christmasSkin": "折桠的圣夜",
   "name": "折桠",
@@ -1927,6 +1937,7 @@ const wishes = [
  },
  {
   "id": "char_218_cuttle",
+  "sceneRevision": "951101faae6d",
   "scenic": true,
   "christmasSkin": "安哲拉的圣夜",
   "name": "安哲拉",
